@@ -42,7 +42,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          docker run --rm -e DATABASE_URL postgres:17 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+          docker run --rm -e DATABASE_URL postgres:18 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
             -c 'select public.rollup_events()' -c 'select public.run_maintenance()'
       - name: Dump, compress and encrypt
         if: steps.check.outputs.ready == 'true'
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           stamp=$(date -u +%Y%m%dT%H%MZ)
           # pg_dump must be at least the server's major version.
-          docker run --rm -e DATABASE_URL postgres:17 \
+          docker run --rm -e DATABASE_URL postgres:18 \
             pg_dump "$DATABASE_URL" --no-owner --no-privileges --schema=public --schema=auth \
             | gzip -9 \
             | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
