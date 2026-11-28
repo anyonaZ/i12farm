@@ -161,7 +161,7 @@ function VectorMap({
       const [maplibregl, style] = await Promise.all([import('maplibre-gl'), loadStyle()]);
       // The worker file is copied to /public at build time (scripts/copy-map-worker.mjs).
       if (!maplibregl.getWorkerUrl().includes('/vendor/maplibre/')) {
-        maplibregl.setWorkerUrl(`/vendor/maplibre/maplibre-gl-worker-${maplibregl.getVersion()}.mjs`);
+        maplibregl.setWorkerUrl(`/vendor/maplibre/maplibre-gl-worker-${maplibregl.getVersion()}.js`);
       }
       if (cancelled || !container.current) return;
       if (!style) setOffline(true);

@@ -10,5 +10,5 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'node_modules/maplibre-gl/package.json'), 'utf8'));
 const out = join(root, 'public/vendor/maplibre');
 mkdirSync(out, { recursive: true });
-copyFileSync(join(root, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'), join(out, `maplibre-gl-worker-${pkg.version}.mjs`));
-console.log(`map worker → public/vendor/maplibre/maplibre-gl-worker-${pkg.version}.mjs`);
+copyFileSync(join(root, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'), join(out, `maplibre-gl-worker-${pkg.version}.js`));
+console.log(`map worker → public/vendor/maplibre/maplibre-gl-worker-${pkg.version}.js`);
