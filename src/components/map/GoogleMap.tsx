@@ -5,6 +5,7 @@ import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { MarkerClusterer, type Renderer } from '@googlemaps/markerclusterer';
 import { useEffect, useRef } from 'react';
 import type { FarmMapProps, MapPoint } from './FarmMap';
+import { resolvedTheme } from '@/lib/use-theme';
 
 // Google Maps (Maps JavaScript API) with the same props as the MapLibre map.
 // FarmMap picks this one when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set, and falls
@@ -25,7 +26,7 @@ type Libraries = { maps: google.maps.MapsLibrary; marker: google.maps.MarkerLibr
 
 let loading: Promise<Libraries> | null = null;
 let authFailed = false;
-let colorScheme: google.maps.ColorScheme | undefined;
+let colorSchemes: typeof google.maps.ColorScheme | undefined;
 
 /** Loads the API once per page. Rejects if the key is refused or the script can't load (8 s). */
 export function loadGoogleMaps(locale: string): Promise<Libraries> {
@@ -42,7 +43,7 @@ export function loadGoogleMaps(locale: string): Promise<Libraries> {
     Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')])
       .then(([maps, marker, core]) => {
         clearTimeout(timer);
-        colorScheme = core.ColorScheme?.FOLLOW_SYSTEM;
+        colorSchemes = core.ColorScheme;
         resolve({ maps, marker });
       })
       .catch((error) => {
@@ -130,7 +131,8 @@ export default function GoogleMap({
           center: { lat: center[1], lng: center[0] },
           zoom,
           mapId: MAP_ID,
-          colorScheme, // light or dark with the phone or computer (set once, at creation)
+          // Light or dark with the app's theme (set at creation; FarmMap makes a new map when it changes).
+          colorScheme: resolvedTheme() === 'dark' ? colorSchemes?.DARK : colorSchemes?.LIGHT,
           disableDefaultUI: true,
           zoomControl: interactive,
           clickableIcons: false,

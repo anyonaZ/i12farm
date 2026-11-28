@@ -154,6 +154,14 @@
     "en": "English",
     "sw": "Kiswahili"
   },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Same as device",
+    "hint": "Light is easiest to read outdoors. \"Same as device\" follows your phone's or computer's setting.",
+    "changeTo": "Change to {next}"
+  },
   "offline": {
     "title": "No connection",
     "body": "Your phone is offline. Pages you opened recently are still available. We'll reconnect automatically.",

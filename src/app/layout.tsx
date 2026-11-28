@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { BottomNav } from '@/components/BottomNav';
@@ -9,6 +10,7 @@ import { TopNav } from '@/components/TopNav';
 import { displayName, getViewer } from '@/lib/auth/viewer';
 import { publicDemo } from '@/lib/demo';
 import { siteUrl } from '@/lib/env';
+import { BAR_DARK, BAR_LIGHT, parseTheme, THEME_COOKIE, type Theme } from '@/lib/theme';
 import './globals.css';
 
 // Self-hosted (SIL OFL, see fonts/OFL.txt): no build-time call to Google Fonts,
@@ -48,24 +50,38 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  // Browser bar colour follows the phone's light or dark setting.
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1410' },
-  ],
-  colorScheme: 'light dark',
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-};
+async function chosenTheme(): Promise<Theme> {
+  return parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await chosenTheme();
+  return {
+    // Browser bar colour: the chosen theme, or the phone's setting for "Same as device".
+    themeColor:
+      theme === 'system'
+        ? [
+            { media: '(prefers-color-scheme: light)', color: BAR_LIGHT },
+            { media: '(prefers-color-scheme: dark)', color: BAR_DARK },
+          ]
+        : theme === 'dark'
+          ? BAR_DARK
+          : BAR_LIGHT,
+    colorScheme: theme === 'system' ? 'light dark' : theme,
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const viewer = await getViewer().catch(() => null);
   const tApp = await getTranslations('app');
+  const theme = await chosenTheme();
   return (
-    <html lang={locale} className={`${inter.variable} ${outfit.variable}`}>
+    // data-theme drives the colours (globals.css); the switch changes it in place, hence suppressHydrationWarning.
+    <html lang={locale} data-theme={theme} className={`${inter.variable} ${outfit.variable}`} suppressHydrationWarning>
       <body className="antialiased">
         <NextIntlClientProvider>
           <a

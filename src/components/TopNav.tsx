@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, PinSprout } from '@/components/Logo';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { Badge, useNavCounts } from '@/components/use-nav-counts';
 
 // Laptop and desktop navigation (the bottom tab bar is for phones). From 1024 to
@@ -85,6 +86,7 @@ export function TopNav({ viewer }: { viewer: { name: string; admin: boolean; par
           <PinSprout size={20} />
           {t('wizard.pinTitle')}
         </Link>
+        <ThemeSwitch variant="compact" inNav />
         <LanguageSwitch inNav />
         {viewer ? (
           <Link href="/account" className="inline-flex h-10 max-w-48 items-center gap-2 rounded-full bg-mint px-3 text-sm font-semibold">

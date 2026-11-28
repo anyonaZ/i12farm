@@ -154,6 +154,14 @@
     "en": "English",
     "sw": "Kiswahili"
   },
+  "theme": {
+    "label": "Mwonekano",
+    "light": "Mwanga",
+    "dark": "Giza",
+    "system": "Kama kifaa",
+    "hint": "Mwanga ni rahisi kusoma ukiwa nje. \"Kama kifaa\" hufuata mpangilio wa simu au kompyuta yako.",
+    "changeTo": "Badilisha kuwa {next}"
+  },
   "offline": {
     "title": "Hakuna mtandao",
     "body": "Simu yako iko nje ya mtandao. Kurasa ulizofungua karibuni bado zinapatikana. Tutaunganisha upya wenyewe.",

@@ -1,10 +1,29 @@
 @import 'tailwindcss';
 
 /*
+ * Dark mode: on when the person chose Dark, or chose "Same as device" on a
+ * phone or computer set to dark. The server writes the choice on <html
+ * data-theme="light|dark|system"> from a cookie (src/lib/theme.ts), so the
+ * first paint is already right. Every dark: class and the token block below
+ * use this one rule.
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme='system'], [data-theme='system'] *) {
+      @slot;
+    }
+  }
+}
+
+/*
  * i12farm design tokens: "Emerald Fresh" (chosen 12 Nov 2026), the same values
  * as the brand kit (brand/tokens/colors.css). Every colour on
  * screen comes from here, so the palette can change without touching a
- * component. Dark mode (below) follows the phone's or computer's setting.
+ * component. Dark mode (below) follows the person's choice: Light (default),
+ * Dark, or Same as device.
  *
  * Roles:
  *   mint     page background          surface  cards, inputs, bars
@@ -49,7 +68,7 @@
   --cover-l2: 74%;
   --cover-ink-l: 30%;
   --color-cluster: #0a1f16; /* map groups of farms */
-  color-scheme: light dark;
+  color-scheme: light;
   /* Logo (brand/BRAND-GUIDE.md): full colour on light, reversed on dark. Exact
      brand values, not the screen tokens, so the logo never drifts. */
   --logo-pin: #047857;
@@ -67,8 +86,14 @@
   --logo-farm: #c6f36b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Form controls and scrollbars follow too. */
+:root[data-theme='system'] {
+  color-scheme: light dark;
+}
+
+:root {
+  @variant dark {
+    color-scheme: dark;
     --color-mint: #0b1410;
     --color-surface: #121d18;
     --color-line: #24342c;
@@ -96,13 +121,19 @@
     --logo-name: #ffffff;
     --logo-farm: #c6f36b;
   }
-  /* Green text needs a lighter green on a dark page than a button fill does. */
-  .text-sprout-deep,
-  .hover\:text-sprout-deep:hover {
+}
+
+/* Green text needs a lighter green on a dark page than a button fill does. */
+.text-sprout-deep,
+.hover\:text-sprout-deep:hover {
+  @variant dark {
     color: var(--color-sprout-text);
   }
-  /* Photos and maps a touch dimmer so they don't glare at night. */
-  img:not([src$='.svg']) {
+}
+
+/* Photos and maps a touch dimmer so they don't glare at night. */
+img:not([src$='.svg']) {
+  @variant dark {
     filter: brightness(0.92);
   }
 }

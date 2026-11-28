@@ -10,6 +10,7 @@ export const EVENT_NAMES = [
   'auth.signed_in',
   'auth.signed_out',
   'locale.changed',
+  'theme.changed',
   'explore.category_tapped',
   // Phase 1 (reserved now so dashboards can be built against them)
   'farm.pin_started',

@@ -1,6 +1,7 @@
 'use client';
 
 import { mapColors } from '@/lib/theme-colors';
+import { resolvedTheme, useResolvedTheme } from '@/lib/use-theme';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -9,11 +10,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Free vector tiles, no API key (https://openfreemap.org). Swap for a
 // self-hosted style URL if the pilot needs guaranteed uptime.
-// Dark map when the phone or computer is in dark mode; the light map if the
-// dark style can't be fetched.
+// Dark map when the app is dark (chosen, or "Same as device" on a dark device);
+// the light map if the dark style can't be fetched.
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
-const prefersDark = () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 // Browsers without WebGL get a plain image-tile map instead (Leaflet).
 const RasterMap = dynamic(() => import('./RasterMap'), { ssr: false });
@@ -38,19 +38,19 @@ function webglAvailable(): boolean {
   }
 }
 
-// One download of the style per page load, shared by every map; 8 s limit.
-let stylePromise: Promise<StyleSpecification | null> | null = null;
+// One download of each style per page load, shared by every map; 8 s limit.
+const stylePromises: Partial<Record<'light' | 'dark', Promise<StyleSpecification | null>>> = {};
 function loadStyle(): Promise<StyleSpecification | null> {
+  const theme = resolvedTheme();
   const get = (url: string) =>
     fetch(url, { signal: AbortSignal.timeout(8000) })
       .then((r) => (r.ok ? (r.json() as Promise<StyleSpecification>) : null))
       .catch(() => null);
-  stylePromise ??= (prefersDark() ? get(DARK_STYLE_URL).then((s) => s ?? get(STYLE_URL)) : get(STYLE_URL))
-    .then((style) => {
-      if (!style) stylePromise = null; // try again on the next map
-      return style;
-    });
-  return stylePromise;
+  stylePromises[theme] ??= (theme === 'dark' ? get(DARK_STYLE_URL).then((s) => s ?? get(STYLE_URL)) : get(STYLE_URL)).then((style) => {
+    if (!style) delete stylePromises[theme]; // try again on the next map
+    return style;
+  });
+  return stylePromises[theme];
 }
 
 export interface MapPoint {
@@ -90,7 +90,6 @@ interface Props {
   label: string;
 }
 
-
 function toGeoJSON(points: MapPoint[], selectedId: string | null | undefined) {
   return {
     type: 'FeatureCollection' as const,
@@ -105,6 +104,8 @@ function toGeoJSON(points: MapPoint[], selectedId: string | null | undefined) {
 
 export function FarmMap(props: Props) {
   const locale = useLocale();
+  // Pins and tiles take their colours when the map is made, so a new theme makes a new map.
+  const theme = useResolvedTheme();
   const [mode, setMode] = useState<'google' | 'vector' | 'raster' | null>(null);
   useEffect(() => {
     const free = webglAvailable() ? 'vector' : 'raster';
@@ -113,6 +114,7 @@ export function FarmMap(props: Props) {
   if (mode === 'google')
     return (
       <GoogleMap
+        key={theme}
         {...props}
         locale={locale}
         onFail={() => {
@@ -121,8 +123,8 @@ export function FarmMap(props: Props) {
         }}
       />
     );
-  if (mode === 'raster') return <RasterMap {...props} />;
-  return <VectorMap {...props} active={mode === 'vector'} onFail={() => setMode('raster')} />;
+  if (mode === 'raster') return <RasterMap key={theme} {...props} />;
+  return <VectorMap key={theme} {...props} active={mode === 'vector'} onFail={() => setMode('raster')} />;
 }
 
 function VectorMap({

@@ -9,6 +9,7 @@ import { requireViewer } from '@/lib/auth/viewer';
 import { displayPhone } from '@/lib/phone';
 import { LegalLinks } from '@/components/LegalPage';
 import { PushToggle } from '@/components/notify/PushToggle';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { withUser } from '@/lib/db';
 import { ClaimForm, DataControls, PasswordForm, ProfileForm, SignInDetailsForm, SignOutOthersButton } from './AccountForms';
 
@@ -117,6 +118,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <PasswordForm hasPassword={viewer.hasPassword} prompt={false} />
         </section>
       ) : null}
+
+      <section className="card gap-3" id="theme">
+        <h2 className="text-lg font-bold">{(await getTranslations('theme'))('label')}</h2>
+        <ThemeSwitch />
+      </section>
 
       <section className="card gap-3" id="notifications">
         <h2 className="text-lg font-bold">{tn('title')}</h2>

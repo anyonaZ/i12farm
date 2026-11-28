@@ -11,6 +11,7 @@ import {
   ChartIncreaseIcon,
   CheckmarkBadge01Icon,
   ClipboardIcon,
+  ComputerIcon,
   CompassIcon,
   EggsIcon,
   FishIcon,
@@ -25,6 +26,7 @@ import {
   Message01Icon,
   MilkIcon,
   MinusSignIcon,
+  Moon02Icon,
   PackageIcon,
   PawPrintIcon,
   Plant01Icon,
@@ -36,6 +38,7 @@ import {
   ShoppingBag01Icon,
   StarIcon,
   StethoscopeIcon,
+  Sun03Icon,
   Tick02Icon,
   UserIcon,
   Wallet01Icon,
@@ -87,6 +90,9 @@ export const ICONS = {
   megaphone: Megaphone01Icon,
   shield: Shield01Icon,
   globe: GlobeIcon,
+  sun: Sun03Icon,
+  moon: Moon02Icon,
+  device: ComputerIcon,
 } as const satisfies Record<string, readonly Shape[]>;
 
 export type IconName = keyof typeof ICONS;

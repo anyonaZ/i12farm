@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Logo } from '@/components/Logo';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { isGoogleConfigured } from '@/lib/auth/google';
 import { getViewer } from '@/lib/auth/viewer';
 import { safeNextPath } from '@/lib/http';
@@ -21,7 +22,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className="mx-auto w-full flex flex-col gap-6 px-4 pb-24 pt-6 lg:max-w-md lg:px-8 lg:pb-16 lg:pt-10">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <ThemeSwitch variant="compact" />
         <LanguageSwitch />
       </div>
       <SignInForm
