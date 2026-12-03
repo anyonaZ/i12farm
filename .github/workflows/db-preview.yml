@@ -66,7 +66,7 @@ jobs:
           if $NEONCTL branches get "$BRANCH" >/dev/null 2>&1; then
             $NEONCTL branches reset "$BRANCH" --parent
           else
-            $NEONCTL branches create --name "$BRANCH" --suspend-timeout 300 --no-secrets
+            $NEONCTL branches create --name "$BRANCH" --no-secrets
           fi
           url=$($NEONCTL connection-string "$BRANCH")
           echo "::add-mask::$url"
