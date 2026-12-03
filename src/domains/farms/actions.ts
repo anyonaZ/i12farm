@@ -280,11 +280,7 @@ export async function addListing(farmId: string, input: NewListingInput): Promis
       const rows = await tx`
         insert into public.listings (farm_id, type, product_slug, title, unit, price_kes, quantity)
         select ${farmId},
-               (case when p.category_slug = 'vet-services' then 'service'
-                     when p.category_slug = 'training' then 'experience'
-                     when p.default_unit in ('head', 'bird', 'chick') then 'livestock'
-                     when p.category_slug = 'inputs' then 'input'
-                     else 'produce' end)::public.listing_type,
+               p.listing_type,
                p.slug, coalesce(nullif(${input.title.trim().slice(0, 100)}, ''), p.name_en), p.default_unit, ${price}, ${qty}
         from public.products p where p.slug = ${input.productSlug}
         returning id`;

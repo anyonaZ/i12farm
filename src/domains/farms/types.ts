@@ -31,7 +31,7 @@ export interface Listing {
   price_kes: number | null;
   quantity: number | null;
   status: string;
-  product?: { name_en: string; name_sw: string; category_slug: string } | null;
+  product?: { name_en: string; name_sw: string; category_slug: string | null } | null;
 }
 
 export interface FarmDetail {

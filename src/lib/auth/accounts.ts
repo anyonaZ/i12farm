@@ -100,10 +100,21 @@ export async function signInWithPassword(
 
 export type SignUpError = 'phoneTaken' | 'emailTaken';
 
+/** Add the email an older account (made when email was optional) is missing. */
+export async function addMissingEmail(userId: string, email: string): Promise<'ok' | 'emailTaken'> {
+  try {
+    await getSql()`update auth.users set email = ${email}, email_verified_at = null where id = ${userId} and email is null`;
+    return 'ok';
+  } catch (error) {
+    if ((error as { code?: string }).code === '23505') return 'emailTaken';
+    throw error;
+  }
+}
+
 export async function createAccount(input: {
   fullName: string;
   phone: string; // 2547XXXXXXXX
-  email: string | null;
+  email: string; // every account has an email (Dec 2026)
   password: string;
   locale: 'en' | 'sw';
   consentVersion: string;
@@ -114,7 +125,7 @@ export async function createAccount(input: {
     const userId = await sql.begin(async (tx) => {
       const [taken] = await tx<{ phone: boolean; email: boolean }[]>`
         select exists (select 1 from auth.users where phone = ${input.phone}) as phone,
-               exists (select 1 from auth.users where ${input.email}::text is not null and email = ${input.email}) as email`;
+               exists (select 1 from auth.users where email = ${input.email}) as email`;
       if (taken.phone) throw new AccountTaken('phoneTaken');
       if (taken.email) throw new AccountTaken('emailTaken');
       const [user] = await tx<{ id: string }[]>`

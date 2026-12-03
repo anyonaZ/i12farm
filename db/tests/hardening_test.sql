@@ -125,9 +125,9 @@ do $$
 declare a text; b text;
 begin
   insert into public.farms (managed_by, name, categories, county_code, status)
-  values ('00000000-0000-4000-8000-0000000000a1', 'Tumaini Shamba', '{poultry}', 43, 'draft') returning slug into a;
+  values ('00000000-0000-4000-8000-0000000000a1', 'Tumaini Shamba', '{improved-kienyeji-chicken}', 43, 'draft') returning slug into a;
   insert into public.farms (managed_by, name, categories, county_code, status)
-  values ('00000000-0000-4000-8000-0000000000a1', 'Tumaini Shamba', '{poultry}', 43, 'draft') returning slug into b;
+  values ('00000000-0000-4000-8000-0000000000a1', 'Tumaini Shamba', '{improved-kienyeji-chicken}', 43, 'draft') returning slug into b;
   if a <> 'tumaini-shamba' or b !~ '^tumaini-shamba-[0-9a-f]{5}$' then
     raise exception 'FAIL: farm links %, %', a, b;
   end if;

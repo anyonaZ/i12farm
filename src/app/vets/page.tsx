@@ -14,7 +14,18 @@ import { RequestActions, TakeRequest } from './VetActions';
 
 export const generateMetadata = titled('vets');
 
-const ANIMALS = ['dairy', 'beef', 'poultry', 'goats', 'sheep', 'pigs', 'rabbits', 'fish', 'bees'];
+const ANIMALS = [
+  'dairy-farming',
+  'beef-cattle',
+  'goat-sheep-farming',
+  'pig-farming',
+  'rabbit-farming',
+  'improved-kienyeji-chicken',
+  'broiler-production',
+  'layer-egg-production',
+  'fish-farming',
+  'beekeeping-honey',
+];
 
 const STATUS_STYLE: Record<string, string> = {
   open: 'bg-amber/20 text-forest',

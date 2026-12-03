@@ -31,7 +31,7 @@ export async function ManagedFarmCard({
   const format = await getFormatter();
   const isAgent = viewer.roles.includes('agent');
   const published = f.status === 'published';
-  const offered = products.filter((p) => f.categories.includes(p.category));
+  const offered = products.filter((p) => p.category === null || f.categories.includes(p.category));
   const payoutAccount = await getPayoutAccount(viewer, f.id).catch(() => null);
   return (
     <article className="card gap-3">

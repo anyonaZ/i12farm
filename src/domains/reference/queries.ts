@@ -9,6 +9,14 @@ export interface FarmCategory {
   slug: string;
   name: string;
   icon: string;
+  /** The group this activity sits in (Explore filters by group). */
+  group: string;
+}
+
+export interface FarmCategoryGroup {
+  slug: string;
+  name: string;
+  categories: FarmCategory[];
 }
 
 export interface County {
@@ -19,15 +27,40 @@ export interface County {
 const categoriesRaw = cache(async () =>
   withUser(
     null,
-    (tx) => tx<{ slug: string; name_en: string; name_sw: string; icon: string }[]>`
-    select slug, name_en, name_sw, icon from public.farm_categories where active order by sort_order`,
+    (tx) => tx<{ slug: string; name_en: string; name_sw: string; icon: string; group_slug: string }[]>`
+    select c.slug, c.name_en, c.name_sw, c.icon, c.group_slug
+    from public.farm_categories c join public.farm_category_groups g on g.slug = c.group_slug
+    where c.active and g.active order by g.sort_order, c.sort_order`,
   ),
 );
 
+const groupsRaw = cache(async () =>
+  withUser(
+    null,
+    (tx) => tx<{ slug: string; name_en: string; name_sw: string }[]>`
+    select slug, name_en, name_sw from public.farm_category_groups where active order by sort_order`,
+  ),
+);
+
+/** Every farm activity a farm can pick, in group order. */
 export async function listFarmCategories(locale: Locale): Promise<FarmCategory[] | null> {
   if (!isDbConfigured) return null;
   const rows = await categoriesRaw().catch(() => null);
-  return rows?.map((c) => ({ slug: c.slug, icon: c.icon, name: locale === 'sw' ? c.name_sw : c.name_en })) ?? null;
+  return rows?.map((c) => ({ slug: c.slug, icon: c.icon, group: c.group_slug, name: locale === 'sw' ? c.name_sw : c.name_en })) ?? null;
+}
+
+/** The groups, each with its activities: the category pickers and the Explore filter. */
+export async function listCategoryGroups(locale: Locale): Promise<FarmCategoryGroup[] | null> {
+  if (!isDbConfigured) return null;
+  const [groups, categories] = await Promise.all([groupsRaw().catch(() => null), listFarmCategories(locale)]);
+  if (!groups || !categories) return null;
+  return groups
+    .map((g) => ({
+      slug: g.slug,
+      name: locale === 'sw' ? g.name_sw : g.name_en,
+      categories: categories.filter((c) => c.group === g.slug),
+    }))
+    .filter((g) => g.categories.length > 0);
 }
 
 export async function listCounties(): Promise<County[] | null> {
@@ -42,7 +75,8 @@ export const listPilotCounties = cache(async (): Promise<County[] | null> => {
 
 export interface Product {
   slug: string;
-  category: string;
+  /** null: any farm can offer it (training, farm tours). */
+  category: string | null;
   name: string;
   unit: string;
 }
@@ -51,7 +85,7 @@ export async function listProducts(locale: Locale): Promise<Product[]> {
   if (!isDbConfigured) return [];
   const rows = await withUser(
     null,
-    (tx) => tx<{ slug: string; category_slug: string; name_en: string; name_sw: string; default_unit: string }[]>`
+    (tx) => tx<{ slug: string; category_slug: string | null; name_en: string; name_sw: string; default_unit: string }[]>`
     select slug, category_slug, name_en, name_sw, default_unit from public.products where active order by name_en`,
   );
   return rows.map((p) => ({

@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { CATEGORY_ICON, Icon } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { CategoryPicker, type PickerGroup } from '@/components/farm/CategoryPicker';
 import { updateFarm } from '@/domains/farms/actions';
 import type { FarmForEdit } from '@/domains/farms/queries';
 import type { Visibility } from '@/domains/farms/types';
@@ -15,12 +16,12 @@ const FarmMap = dynamic(() => import('@/components/map/FarmMap').then((m) => m.F
 
 interface Props {
   farm: FarmForEdit;
-  categories: { slug: string; name: string }[];
+  groups: PickerGroup[];
   counties: { code: number; name: string; focus: [number, number] | null }[];
   subCounties: SubCounty[];
 }
 
-export function EditFarmForm({ farm, categories, counties, subCounties }: Props) {
+export function EditFarmForm({ farm, groups, counties, subCounties }: Props) {
   const t = useTranslations('farmEdit');
   const tw = useTranslations('wizard');
   const router = useRouter();
@@ -150,23 +151,7 @@ export function EditFarmForm({ farm, categories, counties, subCounties }: Props)
         <h2 className="text-lg font-bold" aria-hidden="true">
           {t('types')}
         </h2>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((c) => {
-            const on = cats.includes(c.slug);
-            return (
-              <button
-                key={c.slug}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setCats(on ? cats.filter((x) => x !== c.slug) : [...cats, c.slug])}
-                className={`chip ${on ? 'border-sprout-deep bg-sprout/10 text-sprout-deep' : ''}`}
-              >
-                <Icon name={CATEGORY_ICON[c.slug] ?? 'leaf'} size={16} />
-                {c.name}
-              </button>
-            );
-          })}
-        </div>
+        <CategoryPicker groups={groups} selected={cats} onChange={setCats} />
       </fieldset>
 
       <section className="card gap-3">

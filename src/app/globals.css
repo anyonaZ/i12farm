@@ -206,3 +206,9 @@ img:not([src$='.svg']) {
     @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-forest;
   }
 }
+
+/* Field Pin farm markers on the image-tile (Leaflet) map. */
+.field-pin-marker {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+  line-height: 0;
+}

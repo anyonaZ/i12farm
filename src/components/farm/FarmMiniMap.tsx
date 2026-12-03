@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Icon } from '@/components/Icon';
+import { MapPin } from '@/components/Logo';
 
 // The map library is about 1 MB of script. On a farm page most buyers only
 // need Directions, so the map loads when they ask for it (data bundles cost money).
@@ -45,7 +45,7 @@ export function FarmMiniMap({
           </defs>
           <rect width="100%" height="100%" fill="url(#mini-grid)" />
         </svg>
-        <Icon name="pin" size={34} className="relative text-sprout-deep" />
+        <MapPin height={40} className="relative drop-shadow-md" />
         <span className="relative rounded-full bg-surface px-4 py-2 text-sm font-bold shadow-sm">{t('showMap')}</span>
       </button>
     );

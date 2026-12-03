@@ -19,7 +19,8 @@
     "partner": "Insights",
     "badge": "{n} new",
     "mainLabel": "Main",
-    "prices": "Prices"
+    "prices": "Prices",
+    "ebooks": "Ebooks"
   },
   "explore": {
     "searchPlaceholder": "Search farms or produce",
@@ -103,8 +104,6 @@
     "fullName": "Your name",
     "phone": "Phone number",
     "phoneHint": "You sign in with this number. It is not shown publicly.",
-    "emailOptional": "Email (optional)",
-    "emailOptionalHint": "Lets you get a sign-in link if you forget your password.",
     "consent": "I agree that i12farm keeps my details to show my farm and connect me with buyers and services.",
     "signUpButton": "Create account",
     "creating": "Creating account…",
@@ -143,11 +142,14 @@
       "callback": "Sign-in didn't finish. Please try again.",
       "deletePhrase": "Type the word exactly to confirm.",
       "deleteBlocked": "The account can't be deleted yet.",
-      "tooManySignups": "Too many new accounts from this network. Try again in an hour."
+      "tooManySignups": "Too many new accounts from this network. Try again in an hour.",
+      "emailMissing": "Add your email address."
     },
     "consentLinks": "Read the privacy notice and terms.",
     "titleUp": "Join i12farm",
-    "subtitleUp": "One account to order from farms, pin your farm and talk to buyers."
+    "subtitleUp": "One account to order from farms, pin your farm and talk to buyers.",
+    "emailRequired": "Email",
+    "emailRequiredHint": "We send sign-in links, receipts and important account notices here. It is not shown publicly."
   },
   "language": {
     "label": "Language",
@@ -269,7 +271,9 @@
     "bale": "bale",
     "visit": "visit",
     "service": "service",
-    "person": "person"
+    "person": "person",
+    "bag": "bag",
+    "acre": "acre"
   },
   "account": {
     "title": "Account",
@@ -281,7 +285,7 @@
     "save": "Save",
     "saved": "Saved.",
     "signIn": "Sign-in phone and email",
-    "signInHint": "You can sign in with either one.",
+    "signInHint": "Your email is required. You can sign in with your phone or your email.",
     "currentPassword": "Current password",
     "passwordTitle": "Password",
     "newPassword": "New password",
@@ -1050,7 +1054,8 @@
     "terms": "Terms of use",
     "messages": "Messages",
     "inbox": "Inbox",
-    "privacy": "Privacy notice"
+    "privacy": "Privacy notice",
+    "ebooks": "Ebooks"
   },
   "forms": {
     "required": "Please fill this in.",
@@ -1064,5 +1069,21 @@
     "max": "Use {n} or less.",
     "step": "Use a whole number.",
     "number": "Enter a number."
+  },
+  "emailRequired": {
+    "title": "Add your email to continue",
+    "body": "Every i12farm account now needs an email address, so we can send sign-in links, receipts and important notices about your account. It is not shown publicly.",
+    "save": "Save email",
+    "signOut": "Sign out"
+  },
+  "categories": {
+    "picked": "{n} picked"
+  },
+  "ebooks": {
+    "title": "Ebooks",
+    "intro": "Practical farming guides you can read right here in the app, written for Kenyan farms.",
+    "comingSoon": "Coming soon",
+    "shelves": "Shelves we are filling",
+    "explore": "Explore farms meanwhile"
   }
 }

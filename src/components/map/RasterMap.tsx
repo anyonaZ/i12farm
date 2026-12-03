@@ -1,6 +1,8 @@
 'use client';
 
-import { mapColors } from '@/lib/theme-colors';
+import { MapPin } from '@/components/Logo';
+import { pinColours } from '@/lib/theme-colors';
+import { fieldPinSvg, markerWidth } from '@/lib/field-pin';
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -91,13 +93,19 @@ export default function RasterMap({
     group.clearLayers();
     for (const p of points) {
       const selected = p.id === selectedId;
-      const marker = L.circleMarker([p.lat, p.lng], {
-        radius: selected ? 11 : 8,
-        color: p.verified ? mapColors().verified : mapColors().pinStroke,
-        weight: p.verified ? 4 : 2.5,
-        fillColor: selected ? mapColors().selected : mapColors().pin,
-        fillOpacity: 1,
+      // The Field Pin mark (brand guide: map markers), tip on the farm.
+      const height = selected ? 46 : 34;
+      const width = markerWidth(height);
+      const marker = L.marker([p.lat, p.lng], {
+        icon: L.divIcon({
+          html: fieldPinSvg({ height, colours: pinColours(), verified: p.verified }),
+          className: 'field-pin-marker',
+          iconSize: [width, height],
+          iconAnchor: [width / 2, height],
+        }),
+        zIndexOffset: selected ? 1000 : 0,
         bubblingMouseEvents: false,
+        keyboard: false,
       });
       if (interactive) marker.on('click', () => latest.current.onSelect?.(p.id));
       marker.addTo(group);
@@ -120,14 +128,7 @@ export default function RasterMap({
     <div className={positioned(className)}>
       <div ref={container} className="absolute inset-0 z-0 bg-mint" role="region" aria-label={label} />
       {centerPin ? (
-        <svg
-          className="pointer-events-none absolute left-1/2 top-1/2 z-[500] h-[52px] w-10 -translate-x-1/2 -translate-y-full drop-shadow-md"
-          viewBox="0 0 40 52"
-          aria-hidden="true"
-        >
-          <path d="M20 51C14 42 2 33 2 20a18 18 0 0 1 36 0c0 13-12 22-18 31z" style={{ fill: 'var(--color-forest)' }} />
-          <circle cx="20" cy="20" r="7" style={{ fill: 'var(--color-lime)' }} />
-        </svg>
+        <MapPin height={54} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md z-[500]" />
       ) : null}
     </div>
   );

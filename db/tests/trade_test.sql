@@ -356,7 +356,7 @@ end $$;
 
 select set_config('app.user_id', :'admin', false);
 do $$ begin
-  perform public.admin_set_roles('00000000-0000-4000-8000-0000000000b1', array['buyer','agent']::public.user_role[]);
+  perform public.admin_set_roles('00000000-0000-4000-8000-0000000000b1', array['buyer', 'agent']::public.user_role[]);
   if not exists (select 1 from public.admin_list_users('buyer@dev') where 'agent' = any (roles)) then
     raise exception 'FAIL: role change not visible';
   end if;

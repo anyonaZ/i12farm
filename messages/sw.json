@@ -19,7 +19,8 @@
     "partner": "Takwimu",
     "badge": "{n} mpya",
     "mainLabel": "Kuu",
-    "prices": "Bei"
+    "prices": "Bei",
+    "ebooks": "Vitabu"
   },
   "explore": {
     "searchPlaceholder": "Tafuta mashamba au mazao",
@@ -103,8 +104,6 @@
     "fullName": "Jina lako",
     "phone": "Nambari ya simu",
     "phoneHint": "Utaingia kwa nambari hii. Haionyeshwi hadharani.",
-    "emailOptional": "Barua pepe (si lazima)",
-    "emailOptionalHint": "Itakuwezesha kupata kiungo cha kuingia ukisahau nenosiri.",
     "consent": "Ninakubali i12farm ihifadhi taarifa zangu ili kuonyesha shamba langu na kuniunganisha na wanunuzi na huduma.",
     "signUpButton": "Fungua akaunti",
     "creating": "Inafungua akaunti…",
@@ -143,11 +142,14 @@
       "callback": "Kuingia hakukukamilika. Tafadhali jaribu tena.",
       "deletePhrase": "Andika neno hilo sawasawa kuthibitisha.",
       "deleteBlocked": "Akaunti haiwezi kufutwa bado.",
-      "tooManySignups": "Akaunti mpya nyingi sana kutoka mtandao huu. Jaribu tena baada ya saa moja."
+      "tooManySignups": "Akaunti mpya nyingi sana kutoka mtandao huu. Jaribu tena baada ya saa moja.",
+      "emailMissing": "Weka anwani yako ya barua pepe."
     },
     "consentLinks": "Soma taarifa ya faragha na masharti.",
     "titleUp": "Jiunge na i12farm",
-    "subtitleUp": "Akaunti moja ya kuagiza kutoka mashambani, kuweka shamba lako na kuzungumza na wanunuzi."
+    "subtitleUp": "Akaunti moja ya kuagiza kutoka mashambani, kuweka shamba lako na kuzungumza na wanunuzi.",
+    "emailRequired": "Barua pepe",
+    "emailRequiredHint": "Tunatuma hapa viungo vya kuingia, risiti na taarifa muhimu za akaunti. Haionyeshwi hadharani."
   },
   "language": {
     "label": "Lugha",
@@ -269,7 +271,9 @@
     "bale": "robota",
     "visit": "ziara",
     "service": "huduma",
-    "person": "mtu"
+    "person": "mtu",
+    "bag": "gunia",
+    "acre": "ekari"
   },
   "account": {
     "title": "Akaunti",
@@ -281,7 +285,7 @@
     "save": "Hifadhi",
     "saved": "Imehifadhiwa.",
     "signIn": "Simu na barua pepe ya kuingia",
-    "signInHint": "Unaweza kuingia kwa yoyote kati ya hizo.",
+    "signInHint": "Barua pepe ni lazima. Unaweza kuingia kwa simu au kwa barua pepe.",
     "currentPassword": "Nenosiri la sasa",
     "passwordTitle": "Nenosiri",
     "newPassword": "Nenosiri jipya",
@@ -1050,7 +1054,8 @@
     "terms": "Masharti ya matumizi",
     "messages": "Ujumbe",
     "inbox": "Ujumbe",
-    "privacy": "Ilani ya faragha"
+    "privacy": "Ilani ya faragha",
+    "ebooks": "Vitabu"
   },
   "forms": {
     "required": "Tafadhali jaza hapa.",
@@ -1064,5 +1069,21 @@
     "max": "Weka {n} au chini.",
     "step": "Tumia namba kamili.",
     "number": "Andika namba."
+  },
+  "emailRequired": {
+    "title": "Weka barua pepe yako ili uendelee",
+    "body": "Kila akaunti ya i12farm sasa inahitaji barua pepe, ili tukutumie viungo vya kuingia, risiti na taarifa muhimu kuhusu akaunti yako. Haionyeshwi hadharani.",
+    "save": "Hifadhi barua pepe",
+    "signOut": "Toka"
+  },
+  "categories": {
+    "picked": "{n} zimechaguliwa"
+  },
+  "ebooks": {
+    "title": "Vitabu vya kielektroniki",
+    "intro": "Miongozo ya kilimo ya vitendo unayoweza kusoma hapa ndani ya programu, iliyoandikwa kwa mashamba ya Kenya.",
+    "comingSoon": "Vinakuja hivi karibuni",
+    "shelves": "Rafu tunazojaza",
+    "explore": "Tazama mashamba kwa sasa"
   }
 }

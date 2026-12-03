@@ -1,6 +1,8 @@
 'use client';
 
-import { mapColors } from '@/lib/theme-colors';
+import { MapPin } from '@/components/Logo';
+import { mapColors, pinColours } from '@/lib/theme-colors';
+import { fieldPinSvg } from '@/lib/field-pin';
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { MarkerClusterer, type Renderer } from '@googlemaps/markerclusterer';
 import { useEffect, useRef } from 'react';
@@ -57,19 +59,12 @@ export function loadGoogleMaps(locale: string): Promise<Libraries> {
   return loading;
 }
 
+// Farm pins are the Field Pin mark (brand guide: map markers). Advanced Markers
+// sit on their bottom centre, which is the pin's tip.
 function pinElement(p: MapPoint, selected: boolean): HTMLElement {
   const el = document.createElement('div');
-  const size = selected ? 26 : 20;
-  el.style.cssText = [
-    `width:${size}px`,
-    `height:${size}px`,
-    'border-radius:50%',
-    `background:${selected ? mapColors().selected : mapColors().pin}`,
-    `border:${p.verified ? 4 : 2.5}px solid ${p.verified ? mapColors().verified : mapColors().pinStroke}`,
-    'box-shadow:0 1px 4px rgba(0,0,0,.35)',
-    'box-sizing:border-box',
-    'transform:translateY(50%)', // centre the dot on the farm, not its bottom edge
-  ].join(';');
+  el.style.cssText = 'filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));line-height:0;cursor:pointer';
+  el.innerHTML = fieldPinSvg({ height: selected ? 46 : 34, colours: pinColours(), verified: p.verified });
   return el;
 }
 
@@ -254,14 +249,7 @@ export default function GoogleMap({
     <div className={positioned(className)}>
       <div ref={container} style={{ position: 'absolute', inset: 0 }} className="bg-mint" role="region" aria-label={label} />
       {centerPin ? (
-        <svg
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[52px] w-10 -translate-x-1/2 -translate-y-full drop-shadow-md"
-          viewBox="0 0 40 52"
-          aria-hidden="true"
-        >
-          <path d="M20 51C14 42 2 33 2 20a18 18 0 0 1 36 0c0 13-12 22-18 31z" style={{ fill: 'var(--color-forest)' }} />
-          <circle cx="20" cy="20" r="7" style={{ fill: 'var(--color-lime)' }} />
-        </svg>
+        <MapPin height={54} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md" />
       ) : null}
     </div>
   );

@@ -173,11 +173,11 @@ begin
   select count(*) into prior from public.farms where created_by = '00000000-0000-4000-8000-0000000000f1' and created_at > now() - interval '1 day';
   for i in 1..(3 - prior) loop
     insert into public.farms (owner_id, name, categories, county_code, status, created_by)
-    values ('00000000-0000-4000-8000-0000000000f1', 'Limit test ' || i, '{poultry}', 43, 'draft', '00000000-0000-4000-8000-0000000000f1');
+    values ('00000000-0000-4000-8000-0000000000f1', 'Limit test ' || i, '{improved-kienyeji-chicken}', 43, 'draft', '00000000-0000-4000-8000-0000000000f1');
   end loop;
   begin
     insert into public.farms (owner_id, name, categories, county_code, status, created_by)
-    values ('00000000-0000-4000-8000-0000000000f1', 'Limit test 4', '{poultry}', 43, 'draft', '00000000-0000-4000-8000-0000000000f1');
+    values ('00000000-0000-4000-8000-0000000000f1', 'Limit test 4', '{improved-kienyeji-chicken}', 43, 'draft', '00000000-0000-4000-8000-0000000000f1');
     raise exception 'FAIL: a fourth farm in one day';
   exception when program_limit_exceeded then
     null;

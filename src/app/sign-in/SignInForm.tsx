@@ -238,18 +238,19 @@ function CreateAccount({ next }: { next: string }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="su-email" className="text-sm font-bold">
-          {t('emailOptional')}
+          {t('emailRequired')}
         </label>
         <input
           id="su-email"
           name="email"
           type="email"
           inputMode="email"
+          required
           autoComplete="email"
           defaultValue={state.values?.email}
           className="input"
         />
-        <span className="text-xs text-soil">{t('emailOptionalHint')}</span>
+        <span className="text-xs text-soil">{t('emailRequiredHint')}</span>
       </div>
       <PasswordInput id="su-pw" name="password" autoComplete="new-password" label={t('password')} hint={t('passwordHint')} />
       <label className="flex items-start gap-3 text-sm">

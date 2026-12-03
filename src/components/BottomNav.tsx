@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/', key: 'explore', icon: CompassIcon },
   { href: '/orders', key: 'orders', icon: BagIcon },
   { href: '/vets', key: 'vets', icon: VetIcon },
+  { href: '/ebooks', key: 'ebooks', icon: EbooksIcon },
   { href: '/inbox', key: 'inbox', icon: InboxIcon },
   { href: '/my-farm', key: 'myFarm', icon: SproutIcon },
 ] as const;
@@ -36,11 +37,11 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold min-[400px]:text-xs ${
                   active ? 'text-sprout-deep' : 'text-soil'
                 }`}
               >
-                <span className={`relative rounded-full px-4 py-1 ${active ? 'bg-sprout/15' : ''}`}>
+                <span className={`relative rounded-full px-3 py-1 min-[400px]:px-4 ${active ? 'bg-sprout/15' : ''}`}>
                   <Icon />
                   <Badge n={counts[key as keyof typeof counts]} label={t('badge', { n: counts[key as keyof typeof counts] ?? 0 })} />
                 </span>
@@ -56,6 +57,10 @@ export function BottomNav() {
 
 function VetIcon() {
   return <Icon name="cross" size={22} />;
+}
+
+function EbooksIcon() {
+  return <Icon name="library" size={22} />;
 }
 
 function CompassIcon() {

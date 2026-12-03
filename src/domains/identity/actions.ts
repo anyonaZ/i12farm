@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import {
+  addMissingEmail,
   audit,
   checkPassword,
   createAccount,
@@ -69,13 +70,15 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   const fullName = str(form, 'full_name').slice(0, 120);
   const phone = toInternational(str(form, 'phone'));
   const rawEmail = str(form, 'email');
-  const email = rawEmail ? normaliseEmail(rawEmail) : null;
+  const email = normaliseEmail(rawEmail);
   const password = String(form.get('password') ?? '');
   const values = { full_name: fullName, phone: str(form, 'phone'), email: rawEmail };
 
   if (fullName.length < 2) return { error: 'nameMissing', values };
   if (!phone) return { error: 'phoneInvalid', values };
-  if (rawEmail && !email) return { error: 'emailInvalid', values };
+  // Email is required for every account (Dec 2026): sign-in links, receipts, account notices.
+  if (!rawEmail) return { error: 'emailMissing', values };
+  if (!email) return { error: 'emailInvalid', values };
   const weak = passwordProblem(password);
   if (weak) return { error: weak, values };
   if (form.get('consent') !== 'on') return { error: 'consent', values };
@@ -97,7 +100,7 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
 
   await startSession(created.userId, 'sign_up');
   await withUser(created.userId, (tx) =>
-    recordEvent(tx, { name: 'auth.signed_up', userId: created.userId, properties: { with_email: Boolean(email) }, path: '/sign-in' }),
+    recordEvent(tx, { name: 'auth.signed_up', userId: created.userId, properties: { with_email: true }, path: '/sign-in' }),
   );
   redirect(safeNext(form.get('next')));
 }
@@ -161,8 +164,8 @@ export async function updateSignInDetails(_prev: FormState, form: FormData): Pro
   const phone = rawPhone ? toInternational(rawPhone) : null;
   const email = rawEmail ? normaliseEmail(rawEmail) : null;
   if (rawPhone && !phone) return { error: 'phoneInvalid' };
-  if (rawEmail && !email) return { error: 'emailInvalid' };
-  if (!phone && !email) return { error: 'needOneIdentifier' };
+  if (!rawEmail) return { error: 'emailMissing' };
+  if (!email) return { error: 'emailInvalid' };
   if (viewer.hasPassword && !(await checkPassword(viewer.id, String(form.get('current_password') ?? '')))) {
     return { error: 'currentPasswordWrong' };
   }
@@ -181,6 +184,26 @@ export async function updateSignInDetails(_prev: FormState, form: FormData): Pro
   }
   await audit(viewer.id, viewer.id, 'sign_in_details.changed', { phone: Boolean(phone), email: Boolean(email) });
   revalidatePath('/account');
+  return { done: true };
+}
+
+/**
+ * Accounts made before email was required are asked for one on their next
+ * visit (the EmailRequired prompt in the app layout). Adding a missing email
+ * needs no password; changing an existing one goes through updateSignInDetails.
+ */
+export async function addEmail(_prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'signedOut' };
+  const rawEmail = str(form, 'email');
+  const email = normaliseEmail(rawEmail);
+  if (!rawEmail) return { error: 'emailMissing', values: { email: rawEmail } };
+  if (!email) return { error: 'emailInvalid', values: { email: rawEmail } };
+  if (viewer.email) return { done: true };
+  const result = await addMissingEmail(viewer.id, email);
+  if (result !== 'ok') return { error: result, values: { email: rawEmail } };
+  await audit(viewer.id, viewer.id, 'email.added');
+  revalidatePath('/', 'layout');
   return { done: true };
 }
 

@@ -19,7 +19,7 @@ declare
 begin
   for i in 1..3 loop
     insert into public.farms (managed_by, name, categories, county_code, status)
-    values ('00000000-0000-4000-8000-0000000000a1', 'Insight Fish ' || i, '{fish}', 44, 'published') returning id into f;
+    values ('00000000-0000-4000-8000-0000000000a1', 'Insight Fish ' || i, '{fish-farming}', 44, 'published') returning id into f;
     insert into public.listings (farm_id, type, product_slug, title, unit, price_kes, quantity)
     values (f, 'produce', 'tilapia', 'Tilapia', 'kg', prices[i], 10) returning id into l;
     if i = 1 then
@@ -34,7 +34,7 @@ begin
   end loop;
   -- a draft farm's price never counts
   insert into public.farms (managed_by, name, categories, county_code, status)
-  values ('00000000-0000-4000-8000-0000000000a1', 'Insight Draft', '{fish}', 44, 'draft') returning id into f;
+  values ('00000000-0000-4000-8000-0000000000a1', 'Insight Draft', '{fish-farming}', 44, 'draft') returning id into f;
   insert into public.listings (farm_id, type, product_slug, title, unit, price_kes, quantity)
   values (f, 'produce', 'tilapia', 'Tilapia', 'kg', 5, 10);
 end $$;
