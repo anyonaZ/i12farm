@@ -8,6 +8,7 @@ import { Badge, useNavCounts } from '@/components/use-nav-counts';
 
 const ITEMS = [
   { href: '/', key: 'explore', icon: CompassIcon },
+  { href: '/market', key: 'market', icon: MarketIcon },
   { href: '/orders', key: 'orders', icon: BagIcon },
   { href: '/vets', key: 'vets', icon: VetIcon },
   { href: '/ebooks', key: 'ebooks', icon: EbooksIcon },
@@ -53,6 +54,10 @@ export function BottomNav() {
       </ul>
     </nav>
   );
+}
+
+function MarketIcon() {
+  return <Icon name="store" size={22} />;
 }
 
 function VetIcon() {

@@ -172,7 +172,7 @@ export default async function FarmPage({ params }: Params) {
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-bold">{t('farm.offers')}</h2>
             {farm.listings.map((l) => (
-              <div key={l.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5">
+              <div key={l.id} id={`l-${l.id}`} className="flex scroll-mt-24 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 target:border-sprout target:ring-2 target:ring-sprout/30">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-sprout-deep">
                     <Icon name={CATEGORY_ICON[l.product?.category_slug ?? farm.categories[0]] ?? 'leaf'} size={22} />

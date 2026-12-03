@@ -63,6 +63,7 @@ import {
   WatermelonIcon,
   WheatIcon,
   WormIcon,
+  Store01Icon,
 } from '@hugeicons/core-free-icons';
 
 // Icons: Hugeicons Stroke Rounded (free set, MIT licence), chosen with the
@@ -133,6 +134,7 @@ export const ICONS = {
   tractor: TractorIcon,
   library: LibraryIcon,
   mail: Mail01Icon,
+  store: Store01Icon,
 } as const satisfies Record<string, readonly Shape[]>;
 
 export type IconName = keyof typeof ICONS;

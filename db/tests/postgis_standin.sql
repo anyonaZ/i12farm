@@ -56,3 +56,15 @@ create or replace function extensions.st_setsrid(g extensions.geometry, srid int
 language sql immutable as $$ select ('SRID=' || srid || ';' || regexp_replace(g, '^SRID=\d+;', ''))::extensions.geometry; $$;
 
 grant usage on schema extensions to anon, authenticated, service_role;
+
+-- Great-circle distance in metres (PostGIS uses a spheroid; a sphere is close enough here).
+create or replace function extensions.st_distance(a extensions.geography, b extensions.geography) returns double precision
+language sql immutable as $$
+  select 2 * 6371008.8 * asin(sqrt(
+    power(sin(radians((extensions._xy(b))[2] - (extensions._xy(a))[2]) / 2), 2)
+    + cos(radians((extensions._xy(a))[2])) * cos(radians((extensions._xy(b))[2]))
+      * power(sin(radians((extensions._xy(b))[1] - (extensions._xy(a))[1]) / 2), 2)));
+$$;
+
+create or replace function extensions.st_dwithin(a extensions.geography, b extensions.geography, metres double precision) returns boolean
+language sql immutable as $$ select extensions.st_distance(a, b) <= metres; $$;
