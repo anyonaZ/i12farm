@@ -20,9 +20,7 @@
     "badge": "{n} mpya",
     "mainLabel": "Kuu",
     "prices": "Bei",
-    "ebooks": "Vitabu",
-    "home": "Mwanzo",
-    "map": "Ramani"
+    "ebooks": "Vitabu"
   },
   "explore": {
     "searchPlaceholder": "Tafuta mashamba au mazao",
@@ -608,7 +606,7 @@
   "featured": {
     "badge": "Imedhaminiwa",
     "title": "Dhamini shamba lako",
-    "intro": "Mashamba yaliyodhaminiwa yanaonekana kwanza kwenye ramani na utafutaji, na katika nafasi chache zilizoandikwa Imedhaminiwa kwenye Mwanzo, kwa siku utakazochagua. Yanahitaji picha na bei ili kuonekana kwenye Mwanzo.",
+    "intro": "Mashamba yaliyodhaminiwa yanaonekana kwanza kwenye ramani, orodha ya mashamba na utafutaji, yakiwa na alama ya Imedhaminiwa, kwa siku utakazochagua.",
     "plan": "Siku {days}",
     "choose": "Chagua mpango",
     "phone": "Nambari ya M-Pesa",
@@ -1057,8 +1055,7 @@
     "messages": "Ujumbe",
     "inbox": "Ujumbe",
     "privacy": "Ilani ya faragha",
-    "ebooks": "Vitabu",
-    "map": "Ramani ya mashamba"
+    "ebooks": "Vitabu"
   },
   "forms": {
     "required": "Tafadhali jaza hapa.",
@@ -1089,39 +1086,9 @@
     "shelves": "Rafu tunazojaza",
     "explore": "Tazama mashamba kwa sasa"
   },
-  "home": {
-    "title": "Pata mashamba, mazao na madaktari karibu nawe",
-    "searchLabel": "Tafuta mashamba au mazao",
-    "searchPlaceholder": "Mayai, maziwa, samaki, jina la shamba…",
-    "searchButton": "Tafuta",
-    "countyLabel": "Kaunti",
-    "allCounties": "Kaunti zote za majaribio",
-    "pilotCounties": "kaunti za majaribio",
-    "openMap": "Fungua ramani",
-    "farmOfWeek": "Shamba la wiki",
-    "topVerified": "Shamba bora lililothibitishwa",
-    "verifiedTitle": "Mashamba yaliyothibitishwa, {where}",
-    "verifiedNote": "Afisa wa nyanjani ametembelea mashamba haya.",
-    "toursTitle": "Tembelea shamba",
-    "toursNote": "Ziara za shamba na mafunzo unayoweza kuweka nafasi.",
-    "toursBadge": "Ziara",
-    "popularTitle": "Yanayopendwa, {where}",
-    "vetsTitle": "Madaktari wa mifugo karibu nawe",
-    "newTitle": "Mapya kwenye i12farm",
-    "newNote": "Mashamba yaliyojiunga ndani ya siku 30 zilizopita.",
-    "pricesTitle": "Bei za wiki hii, {where}",
-    "seeAll": "Ona yote",
-    "sponsored": "Imedhaminiwa",
-    "sponsoredWhy": "Mashamba yaliyodhaminiwa yamelipia kuonyeshwa hapa. Alama ya Limethibitishwa hainunuliwi: afisa wa nyanjani huitoa baada ya kutembelea.",
-    "emptyTitle": "Bado hakuna mashamba {where}",
-    "emptyBody": "Mashamba yanaongezwa kaunti moja baada ya nyingine. Angalia kaunti zote za majaribio, au weka shamba lako.",
-    "pinTitle": "Una shamba?",
-    "pinBody": "Liweke kwenye ramani bure ili wanunuzi wakupate.",
-    "pinButton": "Weka shamba lako"
-  },
   "adminHome": {
-    "rankingTitle": "Mpangilio wa Mwanzo na utafutaji",
-    "rankingIntro": "Alama kwa kila sehemu ya alama ya kawaida ya shamba. Kulipa hakuongezi alama: mashamba yaliyolipa huchukua nafasi za Imedhaminiwa zilizoandikwa tu.",
+    "rankingTitle": "Mpangilio wa orodha ya mashamba na utafutaji",
+    "rankingIntro": "Alama kwa kila sehemu ya alama ya shamba, zinazopanga orodha ya mashamba kwenye ukurasa wa mwanzo na matokeo ya utafutaji baada ya mashamba yaliyodhaminiwa. Kulipa hakuongezi alama.",
     "weights": {
       "verified": "Limethibitishwa",
       "rating": "Maoni",
@@ -1129,16 +1096,9 @@
       "nearness": "Katika kaunti iliyochaguliwa",
       "completeness": "Picha, bei, akiba",
       "reliability": "Hukubali oda",
-      "tours": "Nyongeza ya ziara (Mwanzo)"
+      "tours": "Nyongeza ya ziara na mafunzo"
     },
     "rankingTotal": "Jumla bila nyongeza ya ziara: alama {total} (mpango ni 100).",
-    "sponsoredMax": "Idadi ya juu ya mashamba yaliyodhaminiwa katika safu ya 10 ya Mwanzo",
-    "sponsoredMaxHint": "Huchukua nafasi ya 1, 4 na 7. Mpango ni 3; 0 huzima nafasi za Imedhaminiwa kwenye Mwanzo.",
-    "fotwTitle": "Shamba la wiki",
-    "fotwIntro": "Kadi kubwa juu ya Mwanzo. Mashamba yaliyothibitishwa tu. Bila chaguo, Mwanzo huonyesha shamba lililothibitishwa lenye alama za juu. Kila chaguo huhifadhiwa.",
-    "allCounties": "Kaunti zote za majaribio",
-    "fotwNone": "Hakuna chaguo (shamba bora lililothibitishwa)",
-    "fotwNoVerified": "Bado hakuna mashamba yaliyothibitishwa hapa",
     "previewTitle": "Muhtasari wa mpangilio",
     "previewIntro": "Alama 30 za juu katika kaunti zote, sehemu kwa sehemu. Wageni na oda hulinganishwa ndani ya kila kaunti.",
     "farm": "Shamba",
@@ -1153,7 +1113,6 @@
     "flags": "Maelezo",
     "flagVerified": "limethibitishwa",
     "flagTours": "ziara",
-    "flagSponsored": "limedhaminiwa",
-    "flagSponsoredBlocked": "limedhaminiwa, chini ya kiwango cha ubora"
+    "flagSponsored": "limedhaminiwa"
   }
 }

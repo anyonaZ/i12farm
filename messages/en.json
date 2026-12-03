@@ -20,9 +20,7 @@
     "badge": "{n} new",
     "mainLabel": "Main",
     "prices": "Prices",
-    "ebooks": "Ebooks",
-    "home": "Home",
-    "map": "Map"
+    "ebooks": "Ebooks"
   },
   "explore": {
     "searchPlaceholder": "Search farms or produce",
@@ -608,7 +606,7 @@
   "featured": {
     "badge": "Sponsored",
     "title": "Sponsor your farm",
-    "intro": "Sponsored farms appear first on the map and in search, and in a few labelled Sponsored spots on Home, for the days you choose. They need a photo and a price to show on Home.",
+    "intro": "Sponsored farms appear first on the map, in the farm list and in search, with a Sponsored label, for the days you choose.",
     "plan": "{days} days",
     "choose": "Choose a plan",
     "phone": "M-Pesa number",
@@ -1057,8 +1055,7 @@
     "messages": "Messages",
     "inbox": "Inbox",
     "privacy": "Privacy notice",
-    "ebooks": "Ebooks",
-    "map": "Map of farms"
+    "ebooks": "Ebooks"
   },
   "forms": {
     "required": "Please fill this in.",
@@ -1089,39 +1086,9 @@
     "shelves": "Shelves we are filling",
     "explore": "Explore farms meanwhile"
   },
-  "home": {
-    "title": "Find farms, produce and vets near you",
-    "searchLabel": "Search farms or produce",
-    "searchPlaceholder": "Eggs, milk, tilapia, a farm name…",
-    "searchButton": "Search",
-    "countyLabel": "County",
-    "allCounties": "All pilot counties",
-    "pilotCounties": "the pilot counties",
-    "openMap": "Open the map",
-    "farmOfWeek": "Farm of the week",
-    "topVerified": "Top verified farm",
-    "verifiedTitle": "Verified farms in {where}",
-    "verifiedNote": "A field officer has visited these farms.",
-    "toursTitle": "Visit a farm",
-    "toursNote": "Farm tours and training you can book.",
-    "toursBadge": "Visits",
-    "popularTitle": "Popular in {where}",
-    "vetsTitle": "Vets near you",
-    "newTitle": "New on i12farm",
-    "newNote": "Farms that joined in the last 30 days.",
-    "pricesTitle": "This week’s prices in {where}",
-    "seeAll": "See all",
-    "sponsored": "Sponsored",
-    "sponsoredWhy": "Sponsored farms paid to be shown here. The Verified tick can’t be bought: a field officer gives it after a visit.",
-    "emptyTitle": "No farms in {where} yet",
-    "emptyBody": "Farms are being added county by county. Look at all the pilot counties, or pin your own farm.",
-    "pinTitle": "Have a farm?",
-    "pinBody": "Put it on the map for free so buyers can find you.",
-    "pinButton": "Pin your farm"
-  },
   "adminHome": {
-    "rankingTitle": "Home and search ranking",
-    "rankingIntro": "Points for each part of a farm’s organic score. Paying never adds points: paid farms only take labelled Sponsored positions.",
+    "rankingTitle": "Farm list and search ranking",
+    "rankingIntro": "Points for each part of a farm’s score, which orders the farm list on the homepage and search results after Sponsored farms. Paying never adds points.",
     "weights": {
       "verified": "Verified",
       "rating": "Reviews",
@@ -1129,16 +1096,9 @@
       "nearness": "In the chosen county",
       "completeness": "Photos, prices, stock",
       "reliability": "Accepts orders",
-      "tours": "Tours bonus (Home)"
+      "tours": "Tours and training bonus"
     },
     "rankingTotal": "Total without the tours bonus: {total} points (100 is the plan).",
-    "sponsoredMax": "Most Sponsored farms in a Home row of 10",
-    "sponsoredMaxHint": "They take positions 1, 4 and 7. 3 is the plan; 0 turns Sponsored positions off on Home.",
-    "fotwTitle": "Farm of the week",
-    "fotwIntro": "The big card at the top of Home. Verified farms only. With no pick, Home shows the top-scoring verified farm. Every pick is kept.",
-    "allCounties": "All pilot counties",
-    "fotwNone": "No pick (top verified farm)",
-    "fotwNoVerified": "No verified farms here yet",
     "previewTitle": "Ranking preview",
     "previewIntro": "The 30 highest scores across all counties, part by part. Visitors and orders are compared within each county.",
     "farm": "Farm",
@@ -1153,7 +1113,6 @@
     "flags": "Notes",
     "flagVerified": "verified",
     "flagTours": "visits",
-    "flagSponsored": "sponsored",
-    "flagSponsoredBlocked": "sponsored, below the quality floor"
+    "flagSponsored": "sponsored"
   }
 }

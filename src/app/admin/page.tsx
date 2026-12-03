@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Icon } from '@/components/Icon';
 import { ScrollRow } from '@/components/ScrollRow';
-import { adminHomeRanking, adminListFarms, adminListUsers, adminMoney } from '@/domains/admin/queries';
-import { listPilotCounties } from '@/domains/reference/queries';
+import { adminFarmRanking, adminListFarms, adminListUsers, adminMoney } from '@/domains/admin/queries';
 import { requireRole } from '@/lib/auth/viewer';
 import { kes } from '@/lib/format';
 import { displayPhone } from '@/lib/phone';
@@ -21,7 +20,7 @@ import {
   UpkeepButton,
   UserRow,
 } from './AdminControls';
-import { FarmOfWeekForm, RankingForm } from './HomeRanking';
+import { RankingForm } from './FarmRanking';
 import { InsightsView } from './Insights';
 import { ReportedFarms } from './ReportedFarms';
 import { VetRequestsView } from './VetRequests';
@@ -52,8 +51,7 @@ export default async function AdminPage({
           ),
         )
       : null;
-  const ranking = tab === 'settings' ? await adminHomeRanking(viewer) : null;
-  const pilots = tab === 'settings' ? ((await listPilotCounties()) ?? []) : [];
+  const ranking = tab === 'settings' ? await adminFarmRanking(viewer) : null;
   const th = await getTranslations('adminHome');
   const tabs = [
     { key: 'insights', label: t('insights'), icon: 'chart' as const },
@@ -257,11 +255,7 @@ export default async function AdminPage({
                       tours: 5,
                     }
                   }
-                  sponsoredMax={Number(settings.home_sponsored_max ?? 3)}
                 />
-              </section>
-              <section className="card gap-3">
-                <FarmOfWeekForm counties={pilots} farms={ranking.verified} picks={ranking.picks} />
               </section>
               <section className="card gap-3">
                 <h2 className="text-lg font-bold">{th('previewTitle')}</h2>
@@ -281,7 +275,7 @@ export default async function AdminPage({
                       </tr>
                     </thead>
                     <tbody>
-                      {ranking.ranks.map((r) => (
+                      {ranking.map((r) => (
                         <tr key={r.farm_id} className="border-t border-line">
                           <td className="max-w-48 truncate py-1.5 pr-2">
                             <b>{r.name}</b> <span className="text-soil">· {r.county_name}</span>
@@ -296,7 +290,7 @@ export default async function AdminPage({
                             {[
                               r.verified ? th('flagVerified') : null,
                               r.has_tours ? th('flagTours') : null,
-                              r.featured ? (r.sponsor_ok ? th('flagSponsored') : th('flagSponsoredBlocked')) : null,
+                              r.featured ? th('flagSponsored') : null,
                             ]
                               .filter(Boolean)
                               .join(' · ')}

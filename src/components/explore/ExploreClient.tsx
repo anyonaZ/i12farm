@@ -20,7 +20,7 @@ interface Props {
   /** From the link (/?q=milk&county=47), e.g. "Find farms" on the prices page. */
   initialQ?: string;
   initialCounty?: number | null;
-  /** A category group slug from the link (/map?cat=poultry), e.g. a Home chip. */
+  /** A category group slug from the link (/?cat=poultry). */
   initialCat?: string | null;
 }
 

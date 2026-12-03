@@ -1,4 +1,4 @@
--- i12farm · Home ranking tests (Phase A of the Home & Market plan, Dec 2026).
+-- i12farm · farm ranking tests (Dec 2026): the farm list, map and search order.
 -- Runs after the seed (scripts/test-db.sh).
 
 \set admin  '00000000-0000-4000-8000-0000000000ad'
@@ -8,28 +8,19 @@
 reset role;
 select set_config('app.user_id', '', false);
 
--- Anyone can read the Home list; the score parts stay private.
+-- Anyone gets the order; the score parts stay private.
 set role anon;
 do $$
-declare
-  n integer;
 begin
-  select count(*) into n from public.home_farms(43::smallint, 50);
-  if n = 0 then raise exception 'FAIL: Home lists no farms in Homa Bay'; end if;
-  if exists (select 1 from public.home_farms(43::smallint, 50) where county_code <> 43) then
-    raise exception 'FAIL: Home for one county shows farms from another';
+  if not exists (select 1 from public.farm_rank_scores(43::smallint)) then
+    raise exception 'FAIL: no farm scores for a visitor';
   end if;
   begin
     perform * from public.farm_rank_parts(null);
     raise exception 'FAIL: a visitor read the score parts';
   exception when insufficient_privilege then null;
   end;
-  begin
-    perform * from public.farm_of_week;
-    raise exception 'FAIL: a visitor read the Farm of the week history';
-  exception when insufficient_privilege then null;
-  end;
-  raise notice 'ok  Home lists one county as any visitor; score parts and picks history are private';
+  raise notice 'ok  any visitor gets the order; the score parts are private';
 end $$;
 
 reset role;
@@ -49,13 +40,17 @@ begin
   raise notice 'ok  verified farms earn the verified points';
 
   -- Tour and training listings mark a farm as offering visits.
-  if not (select has_tours from public.home_farms(43::smallint, 50) where id = lake) then
+  if not (select has_tours from public.farm_rank_parts(43::smallint) where farm_id = lake) then
     raise exception 'FAIL: a farm with a training listing is not marked as offering visits';
   end if;
-  if (select has_tours from public.home_farms(43::smallint, 50) where id = rangwe) then
+  if (select has_tours from public.farm_rank_parts(43::smallint) where farm_id = rangwe) then
     raise exception 'FAIL: a farm without visits is marked as offering them';
   end if;
-  raise notice 'ok  farms with tours or training are marked';
+  if (select s.score - p.score from public.farm_rank_scores(43::smallint) s join public.farm_rank_parts(43::smallint) p using (farm_id)
+      where farm_id = lake) <> 5 then
+    raise exception 'FAIL: tour farms do not get the 5-point bonus';
+  end if;
+  raise notice 'ok  farms with tours or training get the tours bonus';
 
   -- Paying never changes the organic score.
   select score into before from public.farm_rank_parts(43::smallint) where farm_id = rangwe;
@@ -63,10 +58,22 @@ begin
   values (rangwe, 7, 200, 'active', now() - interval '1 hour', now() + interval '7 days');
   select score into after from public.farm_rank_parts(43::smallint) where farm_id = rangwe;
   if before is distinct from after then raise exception 'FAIL: a paid promotion changed the score (% → %)', before, after; end if;
-  if not (select featured from public.home_farms(43::smallint, 50) where id = rangwe) then
-    raise exception 'FAIL: the promoted farm is not marked for a Sponsored position';
+  if (select f.id from public.farms_in_bbox(33.9, -4.7, 41.9, 5.0, null, 43::smallint, 50) f limit 1) <> rangwe then
+    raise exception 'FAIL: the Sponsored farm is not first in the farm list';
   end if;
-  raise notice 'ok  paying marks a farm as Sponsored but leaves its score alone';
+  raise notice 'ok  paying puts a farm first as Sponsored but leaves its score alone';
+
+  -- After Sponsored, the farm list follows the score.
+  if exists (
+    select 1 from (
+      select f.id, s.score, lag(s.score) over (order by f.ord) as prev
+      from (select x.id, row_number() over () as ord from public.farms_in_bbox(33.9, -4.7, 41.9, 5.0, null, 43::smallint, 50) x
+            where not x.featured) f
+      join public.farm_rank_scores(43::smallint) s on s.farm_id = f.id) q
+    where q.prev < q.score) then
+    raise exception 'FAIL: the farm list is not in score order';
+  end if;
+  raise notice 'ok  the farm list follows the score after Sponsored farms';
 
   -- A farm's own people viewing it don't count; visitors do. (Rangwe is run by
   -- the dev agent and is not the busiest farm in Homa Bay, so its points can rise.)
@@ -91,13 +98,6 @@ begin
   end if;
   raise notice 'ok  popularity counts visitors once a day and ignores the farm''s own people';
 
-  -- Sponsored positions need a photo and a price (quality floor).
-  if (select sponsor_ok from public.farm_rank_parts(43::smallint) where farm_id = rangwe)
-     <> exists (select 1 from public.farm_media m where m.farm_id = rangwe and m.kind = 'photo') then
-    raise exception 'FAIL: the Sponsored quality floor ignores photos';
-  end if;
-  raise notice 'ok  farms without a photo cannot take a Sponsored position';
-
   -- Scores stay within 0-100 (without the tours bonus).
   if exists (select 1 from public.farm_rank_parts(null) where score < 0 or score > 100) then
     raise exception 'FAIL: a score is outside 0-100';
@@ -105,64 +105,40 @@ begin
   raise notice 'ok  every score is between 0 and 100';
 end $$;
 
--- Farm of the week and the ranking settings are admin-only.
+-- The ranking parts and weights are admin-only.
 set role authenticated;
 select set_config('app.user_id', :'buyer', false);
 do $$ begin
-  begin
-    perform public.admin_set_farm_of_week(43::smallint, '10000000-0000-4000-8000-000000000001');
-    raise exception 'FAIL: a buyer picked the Farm of the week';
-  exception when insufficient_privilege then null;
-  end;
   begin
     perform * from public.admin_farm_rank(null);
     raise exception 'FAIL: a buyer read the ranking parts';
   exception when insufficient_privilege then null;
   end;
-  raise notice 'ok  only admins pick the Farm of the week or see the ranking parts';
+  begin
+    perform public.admin_set_setting('rank_weights', '{"verified": 0, "rating": 0, "popularity": 0, "nearness": 0, "completeness": 0, "reliability": 0, "tours": 0}');
+    raise exception 'FAIL: a buyer changed the ranking weights';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'ok  only admins see the ranking parts or change the weights';
 end $$;
 
 select set_config('app.user_id', :'admin', false);
 do $$ begin
-  begin
-    perform public.admin_set_farm_of_week(43::smallint, '10000000-0000-4000-8000-000000000003');  -- not verified
-    raise exception 'FAIL: an unverified farm became Farm of the week';
-  exception when sqlstate '22023' then null;
-  end;
-  begin
-    perform public.admin_set_farm_of_week(42::smallint, '10000000-0000-4000-8000-000000000001');  -- Homa Bay farm for Kisumu
-    raise exception 'FAIL: a farm became Farm of the week in another county';
-  exception when sqlstate '22023' then null;
-  end;
-  perform public.admin_set_farm_of_week(43::smallint, '10000000-0000-4000-8000-000000000002');
-  perform public.admin_set_farm_of_week(43::smallint, '10000000-0000-4000-8000-000000000001');
-  if public.current_farm_of_week(43::smallint) <> '10000000-0000-4000-8000-000000000001' then
-    raise exception 'FAIL: the newest pick is not the current Farm of the week';
+  if not exists (select 1 from public.admin_farm_rank(null)) then
+    raise exception 'FAIL: admins see no ranking';
   end if;
-  if public.current_farm_of_week(42::smallint) is not null then
-    raise exception 'FAIL: a county without a pick has a Farm of the week';
-  end if;
-  perform public.admin_set_farm_of_week(43::smallint, null);
-  if public.current_farm_of_week(43::smallint) is not null then
-    raise exception 'FAIL: clearing the Farm of the week did not clear it';
-  end if;
-  if (select count(*) from public.farm_of_week) <> 3 then
-    raise exception 'FAIL: Farm of the week history was overwritten';
-  end if;
-  raise notice 'ok  Farm of the week: verified farms in that county only, newest pick wins, history kept';
-
   begin
     perform public.admin_set_setting('rank_weights', '{"verified": 90, "rating": 10, "popularity": 25, "nearness": 20, "completeness": 15, "reliability": 10, "tours": 5}');
     raise exception 'FAIL: a weight over 50 was accepted';
   exception when sqlstate '22023' then null;
   end;
   begin
-    perform public.admin_set_setting('home_sponsored_max', '9');
-    raise exception 'FAIL: 9 Sponsored farms per row was accepted';
+    perform public.admin_set_setting('rank_weights', '{"verified": 20}');
+    raise exception 'FAIL: weights with parts missing were accepted';
   exception when sqlstate '22023' then null;
   end;
   perform public.admin_set_setting('rank_weights', '{"verified": 30, "rating": 10, "popularity": 20, "nearness": 20, "completeness": 10, "reliability": 10, "tours": 5}');
-  raise notice 'ok  ranking weights and the Sponsored cap are checked when saved';
+  raise notice 'ok  ranking weights are checked when saved';
 end $$;
 
 reset role;
@@ -172,4 +148,4 @@ update public.platform_settings
    set value = '{"verified": 20, "rating": 10, "popularity": 25, "nearness": 20, "completeness": 15, "reliability": 10, "tours": 5}'
  where key = 'rank_weights';
 delete from public.farm_promotions where farm_id = '10000000-0000-4000-8000-000000000003' and amount_kes = 200 and days = 7;
-select 'home ranking tests passed' as result;
+select 'farm ranking tests passed' as result;

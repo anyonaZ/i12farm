@@ -114,9 +114,9 @@ if [[ -f "$TESTS/categories_test.sql" ]]; then
   "${PSQL[@]}" -f "$TESTS/categories_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
 fi
 
-if [[ -f "$TESTS/home_test.sql" ]]; then
-  echo "→ Home ranking tests"
-  "${PSQL[@]}" -f "$TESTS/home_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
+if [[ -f "$TESTS/ranking_test.sql" ]]; then
+  echo "→ farm ranking tests"
+  "${PSQL[@]}" -f "$TESTS/ranking_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
 fi
 
 echo "→ seed_demo.sql (applies cleanly on top)"

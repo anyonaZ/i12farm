@@ -7,8 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Badge, useNavCounts } from '@/components/use-nav-counts';
 
 const ITEMS = [
-  { href: '/', key: 'home', icon: HomeIcon },
-  { href: '/map', key: 'map', icon: CompassIcon },
+  { href: '/', key: 'explore', icon: CompassIcon },
   { href: '/orders', key: 'orders', icon: BagIcon },
   { href: '/vets', key: 'vets', icon: VetIcon },
   { href: '/ebooks', key: 'ebooks', icon: EbooksIcon },
@@ -54,10 +53,6 @@ export function BottomNav() {
       </ul>
     </nav>
   );
-}
-
-function HomeIcon() {
-  return <Icon name="home" size={22} />;
 }
 
 function VetIcon() {

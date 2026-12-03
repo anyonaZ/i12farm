@@ -272,9 +272,7 @@ sandbox; Explore now lists farms even without tiles).
 prototype/index.html               clickable demo (canvas map, sample data, localStorage)
 brand/                             brand kit: BRAND-GUIDE.md, PDF guide, logo/ (SVG + PNG), tokens/, templates/ (incl. report-covers/)
 src/components/Logo.tsx            Logo, LogoMark, PinSprout (brand artwork, follows dark mode); icons: npm run icons
-src/app/page.tsx                   Home (Dec 2026): county picker, Farm of the week, Verified / Visit a farm / Popular / Vets / New rows,
-                                   Sponsored positions (domains/home/queries.ts, components/home/); old /?q= links redirect to /map
-src/app/map/page.tsx               Map (was Explore at /) → components/explore/ExploreClient.tsx
+src/app/page.tsx                   Explore (map + farm list, the homepage) → components/explore/ExploreClient.tsx; /?q=&county=&cat=
 src/app/f/[slug]/page.tsx          farm page: cart steppers, reviews, Message, contact bar
 src/app/checkout/                  cart re-pricing, pickup/delivery, M-Pesa number
 src/app/orders/                    order list, order page (payment panel, farm/buyer actions, review)
@@ -404,8 +402,8 @@ the final domain.
 | 5b Payouts in the app | **Done 10 Nov**: My Farm → "Where we send your money" (name checked with Pesi) and payout history; `/admin/payouts`: Pesi balance, everything due, prepare batch, review names, take lines out, cancel, approve and send, live status, "Check with Pesi"; manual and CSV kept as fallback. Still to do: statement reconciliation against Pesi's transaction history | Who carries Pesi's fees (open) |
 | 5c Pesi go-live | Test on Pesi SIT with real credentials, replace the guessed response shapes with real samples, register the callback, then production | Switchlink answers (below) |
 | 6 Keep people informed | **Done 10 Nov**: web push (new paid order, farm's answers, messages, vet requests and acceptance, payout sent, 6-hour nudge), Account → Notifications with topics, prompts on My Farm and Vets; report a farm + auto-hide + Admin → Farms review; new-farm and sign-up limits; honeypot. Also: Pesi charges carried by farmers (settings, order page, batch page) | VAPID keys (free) |
-| Home A | **Built (3 Dec, PR)**: Home at `/`, map moved to `/map`, organic farm score out of 100 (`farm_rank_parts()`, weights in Admin → Settings), paid farms only in labelled Sponsored positions (1, 4, 7 of 10, quality floor), Farm of the week, Featured renamed Sponsored. Plan: https://claude.ai/artifact/GPyNj3UsSpcCkP6PWRvjUj | — |
-| Market B | Product grid at `/market` (no map), trending, honest hot deals, Sponsored rail | Bottom tabs are full (7): decide where Market goes |
+| Ranking | **Built (3 Dec, PR #6)**: organic farm score out of 100 (`farm_rank_parts()`, weights in Admin → Settings, +5 for tours/training) orders the homepage farm list, map and search after Sponsored farms; Featured renamed Sponsored. Zacc chose to keep the homepage as the map + farm list (no separate Home page). Plan: https://claude.ai/artifact/GPyNj3UsSpcCkP6PWRvjUj | — |
+| Market | Product grid at `/market` (no map), trending, honest hot deals, Sponsored rail | Where Market sits in the tab bar |
 | 7 Ads | Sponsored farm cards, top search spot, vet spotlight, Prices-page banner; self-serve from My Farm, paid through Pesi, admin review, "Sponsored" label, view/tap/call stats | Ad prices per placement per county |
 | 8 Library | Farming books: book pages, free preview, buy through Pesi, in-app PDF reader (PDF.js), private files with per-buyer watermark, offline reading, author payouts through Pesi | Who sells (i12farm only or approved authors), commission, tax advice on e-book sales |
 | Later | Partner CSV exports and a monthly county price summary; booking calendar; vet ratings and fees; photos in messages | — |
