@@ -214,6 +214,11 @@ demo-only buyer, vet requests and contact taps so these pages have content.
 See "Hosting" in `HANDOFF.md` for the recommended free setups. Whatever the host:
 
 1. Create the database (with PostGIS), set `DATABASE_URL`, run `npm run db:migrate`, then **restart the app** (after every migration).
+   On Neon, migrations run automatically: `.github/workflows/db-migrate.yml` applies new files in `db/migrations` to the
+   production branch after every merge to main (or by hand: Actions → "Migrate production database" → Run workflow), and
+   `.github/workflows/db-preview.yml` tests each pull request's migrations on a throwaway copy of production
+   (`preview/pr-<n>`, deleted when the PR closes). Both use the `NEON_API_KEY` secret and `NEON_PROJECT_ID` variable
+   that Neon's GitHub integration adds.
    Do not set `DEMO_MODE` on the real pilot: without it, a production build refuses simulated payments and open callback URLs.
 2. Set `NEXT_PUBLIC_SITE_URL` to the https address (cookies become Secure).
 3. On hosts without a lasting disk, set the `S3_*` variables (Cloudflare R2) for photos.

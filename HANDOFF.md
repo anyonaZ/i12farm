@@ -324,7 +324,8 @@ db/seed.sql, seed_demo.sql         dev accounts + 8 test farms; 28 demo farms in
 db/tests/                          security_test.sql, trade_test.sql, phase2b_test.sql, vets_test.sql, hardening_test.sql, insight_test.sql, pesi_test.sql, safety_test.sql (+ PostGIS stand-in)
 scripts/db.mjs                     migrate / status / seed / reset
 scripts/test-db.sh                 fresh database, all migrations, seed, all test files
-.github/workflows/                 ci.yml (build + DB tests), backup.yml (rollup + order upkeep + encrypted dump)
+.github/workflows/                 ci.yml (build + DB tests), backup.yml (rollup + order upkeep + encrypted dump),
+                                   db-migrate.yml (migrate Neon production on merge), db-preview.yml (Neon copy per PR)
 ```
 
 ## 7. Rules the data model enforces
