@@ -20,18 +20,20 @@ interface Props {
   /** From the link (/?q=milk&county=47), e.g. "Find farms" on the prices page. */
   initialQ?: string;
   initialCounty?: number | null;
+  /** A category group slug from the link (/map?cat=poultry), e.g. a Home chip. */
+  initialCat?: string | null;
 }
 
 const KENYA_VIEW: { center: [number, number]; zoom: number } = { center: [35.6, -0.7], zoom: 6.2 };
 const SHEET_COLLAPSED = 214;
 
-export function ExploreClient({ categories, groups, counties, initialQ = '', initialCounty = null }: Props) {
+export function ExploreClient({ categories, groups, counties, initialQ = '', initialCounty = null, initialCat = null }: Props) {
   const t = useTranslations('explore');
   const tAll = useTranslations();
   const [inView, setInView] = useState<FarmSummary[]>([]);
   const [results, setResults] = useState<FarmSummary[] | null>(null);
   const [q, setQ] = useState(initialQ);
-  const [cat, setCat] = useState<string | null>(null);
+  const [cat, setCat] = useState<string | null>(initialCat);
   const [county, setCounty] = useState<number | null>(initialCounty);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);

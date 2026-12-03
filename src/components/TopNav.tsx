@@ -11,8 +11,9 @@ import { Badge, useNavCounts } from '@/components/use-nav-counts';
 
 // Laptop and desktop navigation (the bottom tab bar is for phones). From 1024 to
 // 1279 px the items show icons only (names in a tooltip and for screen readers).
-const ITEMS: { href: string; key: 'explore' | 'orders' | 'vets' | 'prices' | 'ebooks' | 'inbox' | 'myFarm'; icon: IconName }[] = [
-  { href: '/', key: 'explore', icon: 'compass' },
+const ITEMS: { href: string; key: 'home' | 'map' | 'orders' | 'vets' | 'prices' | 'ebooks' | 'inbox' | 'myFarm'; icon: IconName }[] = [
+  { href: '/', key: 'home', icon: 'home' },
+  { href: '/map', key: 'map', icon: 'compass' },
   { href: '/orders', key: 'orders', icon: 'bag' },
   { href: '/vets', key: 'vets', icon: 'cross' },
   { href: '/prices', key: 'prices', icon: 'trend' },
@@ -34,7 +35,7 @@ export function TopNav({ viewer }: { viewer: { name: string; admin: boolean; par
         </Link>
         <nav aria-label={t('nav.mainLabel')} className="flex flex-1 items-center gap-1">
           {ITEMS.map(({ href, key, icon }) => {
-            const active = href === '/' ? pathname === '/' || pathname.startsWith('/f/') : pathname.startsWith(href);
+            const active = href === '/' ? pathname === '/' : href === '/map' ? pathname.startsWith('/map') || pathname.startsWith('/f/') : pathname.startsWith(href);
             return (
               <Link
                 key={href}

@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 type TitleKey =
   | 'admin' | 'payoutBatch' | 'payouts' | 'signIn' | 'createAccount' | 'orders' | 'account' | 'notFound' | 'editFarm'
   | 'myFarm' | 'payoutDetails' | 'featureFarm' | 'pinFarm' | 'vets' | 'farmNotFound' | 'checkout' | 'prices'
-  | 'partner' | 'terms' | 'messages' | 'inbox' | 'privacy' | 'ebooks';
+  | 'partner' | 'terms' | 'messages' | 'inbox' | 'privacy' | 'ebooks' | 'map';
 
 /** A page's browser-tab title in the reader's language. */
 export function titled(key: TitleKey, extra: Metadata = {}) {

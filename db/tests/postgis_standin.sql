@@ -3,6 +3,14 @@
 -- stored as EWKT text ('SRID=4326;POINT(lng lat)'). CI runs the same tests
 -- against real PostGIS; this file is never used there or in production.
 
+-- The roles the grants below need (the first migration creates the same ones).
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin noinherit; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin noinherit; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin noinherit; end if;
+end $$;
+
 create domain extensions.geography as text;
 create domain extensions.geometry  as text;
 

@@ -50,6 +50,9 @@ export const EVENT_NAMES = [
   'vet.requested',
   'vet.accepted',
   'vet.closed',
+  // Home (Dec 2026)
+  'home.viewed',
+  'home.card_tapped',
   // The next four are no longer sent (SMS and USSD were removed on 10 Nov 2026); kept so old rows still have a name.
   'broadcast.created',
   'broadcast.reviewed',

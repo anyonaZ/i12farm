@@ -7,6 +7,7 @@ import {
   BananaIcon,
   BookOpen01Icon,
   BugIcon,
+  Calendar03Icon,
   CallIcon,
   Camera01Icon,
   Cancel01Icon,
@@ -25,6 +26,7 @@ import {
   GlobeIcon,
   GreenHouseIcon,
   HeartIcon,
+  Home03Icon,
   Honey01Icon,
   InboxIcon,
   LeafyGreenIcon,
@@ -32,6 +34,7 @@ import {
   Location01Icon,
   LockKeyIcon,
   Mail01Icon,
+  MapIcon,
   Megaphone01Icon,
   Message01Icon,
   MilkIcon,
@@ -133,6 +136,9 @@ export const ICONS = {
   tractor: TractorIcon,
   library: LibraryIcon,
   mail: Mail01Icon,
+  home: Home03Icon,
+  map: MapIcon,
+  calendar: Calendar03Icon,
 } as const satisfies Record<string, readonly Shape[]>;
 
 export type IconName = keyof typeof ICONS;

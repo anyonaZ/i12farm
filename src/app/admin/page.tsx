@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Icon } from '@/components/Icon';
 import { ScrollRow } from '@/components/ScrollRow';
-import { adminListFarms, adminListUsers, adminMoney } from '@/domains/admin/queries';
+import { adminHomeRanking, adminListFarms, adminListUsers, adminMoney } from '@/domains/admin/queries';
+import { listPilotCounties } from '@/domains/reference/queries';
 import { requireRole } from '@/lib/auth/viewer';
 import { kes } from '@/lib/format';
 import { displayPhone } from '@/lib/phone';
@@ -20,6 +21,7 @@ import {
   UpkeepButton,
   UserRow,
 } from './AdminControls';
+import { FarmOfWeekForm, RankingForm } from './HomeRanking';
 import { InsightsView } from './Insights';
 import { ReportedFarms } from './ReportedFarms';
 import { VetRequestsView } from './VetRequests';
@@ -50,6 +52,9 @@ export default async function AdminPage({
           ),
         )
       : null;
+  const ranking = tab === 'settings' ? await adminHomeRanking(viewer) : null;
+  const pilots = tab === 'settings' ? ((await listPilotCounties()) ?? []) : [];
+  const th = await getTranslations('adminHome');
   const tabs = [
     { key: 'insights', label: t('insights'), icon: 'chart' as const },
     { key: 'people', label: t('users'), icon: 'user' as const },
@@ -237,6 +242,73 @@ export default async function AdminPage({
           <section className="card gap-3">
             <UpkeepButton />
           </section>
+          {ranking ? (
+            <>
+              <section className="card gap-3">
+                <RankingForm
+                  weights={
+                    (settings.rank_weights as never) ?? {
+                      verified: 20,
+                      rating: 10,
+                      popularity: 25,
+                      nearness: 20,
+                      completeness: 15,
+                      reliability: 10,
+                      tours: 5,
+                    }
+                  }
+                  sponsoredMax={Number(settings.home_sponsored_max ?? 3)}
+                />
+              </section>
+              <section className="card gap-3">
+                <FarmOfWeekForm counties={pilots} farms={ranking.verified} picks={ranking.picks} />
+              </section>
+              <section className="card gap-3">
+                <h2 className="text-lg font-bold">{th('previewTitle')}</h2>
+                <p className="text-sm text-soil">{th('previewIntro')}</p>
+                <div className="-mx-5 overflow-x-auto px-5">
+                  <table className="w-full min-w-[640px] text-sm">
+                    <thead>
+                      <tr className="text-left text-xs text-soil">
+                        <th className="py-1.5 pr-2 font-semibold">{th('farm')}</th>
+                        {(['trust', 'popularity', 'nearness', 'completeness', 'reliability'] as const).map((k) => (
+                          <th key={k} className="px-1.5 py-1.5 text-right font-semibold">
+                            {th(`parts.${k}`)}
+                          </th>
+                        ))}
+                        <th className="px-1.5 py-1.5 text-right font-semibold">{th('score')}</th>
+                        <th className="py-1.5 pl-2 font-semibold">{th('flags')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ranking.ranks.map((r) => (
+                        <tr key={r.farm_id} className="border-t border-line">
+                          <td className="max-w-48 truncate py-1.5 pr-2">
+                            <b>{r.name}</b> <span className="text-soil">· {r.county_name}</span>
+                          </td>
+                          {[r.trust, r.popularity, r.nearness, r.completeness, r.reliability].map((v, i) => (
+                            <td key={i} className="px-1.5 py-1.5 text-right tabular-nums">
+                              {v.toFixed(1)}
+                            </td>
+                          ))}
+                          <td className="px-1.5 py-1.5 text-right font-bold tabular-nums">{r.score.toFixed(1)}</td>
+                          <td className="py-1.5 pl-2 text-xs text-soil">
+                            {[
+                              r.verified ? th('flagVerified') : null,
+                              r.has_tours ? th('flagTours') : null,
+                              r.featured ? (r.sponsor_ok ? th('flagSponsored') : th('flagSponsoredBlocked')) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          ) : null}
         </>
       ) : null}
     </main>

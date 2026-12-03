@@ -108,3 +108,45 @@ export async function adminVetRequests(viewer: Viewer): Promise<{ requests: Admi
     return { requests, vetHours: row.h };
   });
 }
+
+export interface AdminRankRow {
+  farm_id: string;
+  name: string;
+  county_name: string;
+  verified: boolean;
+  featured: boolean;
+  trust: number;
+  popularity: number;
+  nearness: number;
+  completeness: number;
+  reliability: number;
+  score: number;
+  has_tours: boolean;
+  sponsor_ok: boolean;
+}
+
+/** Settings → Home: score parts per farm, the Farm of the week picks and the farms that can be picked. */
+export async function adminHomeRanking(viewer: Viewer) {
+  return withUser(viewer.id, async (tx) => {
+    const ranks = await tx<AdminRankRow[]>`select * from public.admin_farm_rank(null) limit 30`;
+    const picks = await tx<{ county_code: number | null; farm_id: string | null }[]>`
+      select distinct on (county_code) county_code, farm_id
+      from public.farm_of_week order by county_code, chosen_at desc, id desc`;
+    const verified = await tx<{ id: string; name: string; county_code: number }[]>`
+      select id, name, county_code from public.farms
+      where status = 'published' and verified_at is not null order by name`;
+    return {
+      ranks: ranks.map((r) => ({
+        ...r,
+        trust: Number(r.trust),
+        popularity: Number(r.popularity),
+        nearness: Number(r.nearness),
+        completeness: Number(r.completeness),
+        reliability: Number(r.reliability),
+        score: Number(r.score),
+      })),
+      picks,
+      verified,
+    };
+  });
+}

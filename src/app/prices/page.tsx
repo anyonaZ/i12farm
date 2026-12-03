@@ -123,7 +123,7 @@ export default async function PricesPage({ searchParams }: Search) {
           </details>
           <div className="flex flex-wrap gap-2">
             <Link
-              href={`/?q=${encodeURIComponent(product(selected.product)?.name ?? selected.product)}${county ? `&county=${county.code}` : ''}`}
+              href={`/map?q=${encodeURIComponent(product(selected.product)?.name ?? selected.product)}${county ? `&county=${county.code}` : ''}`}
               className="btn-primary h-11 min-h-11 w-auto px-5 text-sm"
             >
               {t('prices.findFarms')}
