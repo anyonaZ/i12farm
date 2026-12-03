@@ -1,0 +1,92 @@
+name: Preview database for pull request
+
+# Each pull request gets its own Neon branch: a copy of production (data
+# included) made in seconds. Every push resets it to the current production
+# state and runs this PR's migrations on it, so a migration that would fail on
+# real data fails here instead of after merge. The branch is deleted when the
+# pull request is closed or merged. Production itself is never touched.
+#
+# Uses the NEON_API_KEY secret and NEON_PROJECT_ID variable that the Neon
+# GitHub integration added. Branches are named preview/pr-<number>.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    paths:
+      - 'db/migrations/**'
+      - 'scripts/db.mjs'
+      - '.github/workflows/db-preview.yml'
+
+concurrency:
+  group: neon-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+  NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID || secrets.NEON_PROJECT_ID }}
+  BRANCH: preview/pr-${{ github.event.number }}
+  NEONCTL: npx --yes neonctl@9.12.4 --no-analytics
+
+jobs:
+  migrate-preview:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the Neon settings
+        id: check
+        run: |
+          # Pull requests from forks get no secrets: skip rather than fail.
+          if [ -n "$NEON_API_KEY" ] && [ -n "$NEON_PROJECT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Neon settings are not available to this run; skipping the preview database."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --omit=dev --ignore-scripts
+        if: steps.check.outputs.ready == 'true'
+
+      - name: Create or reset the preview branch from production
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if $NEONCTL branches get "$BRANCH" >/dev/null 2>&1; then
+            $NEONCTL branches reset "$BRANCH" --parent
+          else
+            $NEONCTL branches create --name "$BRANCH" --suspend-timeout 300 --no-secrets
+          fi
+          url=$($NEONCTL connection-string "$BRANCH")
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Apply this pull request's migrations to the copy
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          node scripts/db.mjs migrate
+          node scripts/db.mjs status
+
+  delete-preview:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the preview branch
+        run: |
+          if [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then exit 0; fi
+          if npx --yes neonctl@9.12.4 --no-analytics branches get "$BRANCH" >/dev/null 2>&1; then
+            npx --yes neonctl@9.12.4 --no-analytics branches delete "$BRANCH"
+          else
+            echo "No preview branch $BRANCH to delete."
+          fi
