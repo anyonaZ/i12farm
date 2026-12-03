@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { BottomNav } from '@/components/BottomNav';
 import { AppRuntime } from '@/components/AppRuntime';
+import { EmailRequired } from '@/components/EmailRequired';
 import { FieldErrors } from '@/components/FieldErrors';
 import { TopNav } from '@/components/TopNav';
 import { displayName, getViewer } from '@/lib/auth/viewer';
@@ -111,6 +112,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </div>
           <BottomNav />
+          {/* Accounts from before email was required add one before carrying on. */}
+          {viewer && !viewer.email ? <EmailRequired /> : null}
           <AppRuntime />
           <FieldErrors />
         </NextIntlClientProvider>

@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { Icon, CATEGORY_ICON } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { CategoryPicker, type PickerGroup } from '@/components/farm/CategoryPicker';
 import { PinSprout } from '@/components/Logo';
 import { FarmMap } from '@/components/map/FarmMap';
 import { compressImage, formatBytes, type CompressedImage } from '@/lib/images';
@@ -16,7 +17,7 @@ import type { Product, SubCounty } from '@/domains/reference/queries';
 interface Props {
   isAgent: boolean;
   defaultFarmer: string;
-  categories: { slug: string; name: string }[];
+  groups: PickerGroup[];
   products: Product[];
   counties: { code: number; name: string; focus: [number, number] | null }[];
   subCounties: SubCounty[];
@@ -32,7 +33,8 @@ const TOTAL = 6;
 
 // Pin your farm (or, for a field agent, enrol a farm) in six short steps:
 // details, categories, location, photos, products, review.
-export function PinWizard({ isAgent, defaultFarmer, categories, products, counties, subCounties }: Props) {
+export function PinWizard({ isAgent, defaultFarmer, groups, products, counties, subCounties }: Props) {
+  const categories = useMemo(() => groups.flatMap((g) => g.categories), [groups]);
   const t = useTranslations('wizard');
   const tu = useTranslations('units');
   const router = useRouter();
@@ -90,19 +92,20 @@ export function PinWizard({ isAgent, defaultFarmer, categories, products, counti
     setPhone(d.phone);
     setWaSame(d.waSame);
     setDesc(d.desc);
-    setCats(d.cats);
+    // A draft saved before the Dec 2026 categories may name old farm types: keep only current ones.
+    setCats(d.cats.filter((c) => categories.some((x) => x.slug === c)));
     setCounty(d.county);
     setSubId(d.subId);
     setPlace(d.place);
     setVis(d.vis);
     setPin(d.pin);
     setMapView((v) => ({ center: d.pin, zoom: 14, key: v.key + 1 }));
-    setItems(d.items);
+    setItems(d.items.filter((i) => products.some((p) => p.slug === i.product)));
     setStep(Math.min(Math.max(1, d.step), TOTAL));
     setDraftFound(null);
   }
 
-  const offered = useMemo(() => products.filter((p) => cats.includes(p.category)), [products, cats]);
+  const offered = useMemo(() => products.filter((p) => p.category === null || cats.includes(p.category)), [products, cats]);
   const subs = subCounties.filter((s) => s.county_code === county);
   const title = isAgent ? t('enrolTitle') : t('pinTitle');
 
@@ -321,28 +324,14 @@ export function PinWizard({ isAgent, defaultFarmer, categories, products, counti
           <>
             <h2 className="text-2xl font-extrabold">{t('s2')}</h2>
             <p className="text-soil">{t('s2hint')}</p>
-            <div className="grid grid-cols-2 gap-2">
-              {categories.map((c) => {
-                const on = cats.includes(c.slug);
-                return (
-                  <button
-                    key={c.slug}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      setCats(on ? cats.filter((x) => x !== c.slug) : [...cats, c.slug]);
-                      setItems([]);
-                    }}
-                    className={`flex min-h-14 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-semibold ${
-                      on ? 'border-sprout-deep bg-sprout/10 shadow-[inset_0_0_0_1px_var(--color-sprout-deep)]' : 'border-line bg-surface'
-                    }`}
-                  >
-                    <Icon name={CATEGORY_ICON[c.slug] ?? 'leaf'} size={22} className="shrink-0 text-sprout-deep" />
-                    {c.name}
-                  </button>
-                );
-              })}
-            </div>
+            <CategoryPicker
+              groups={groups}
+              selected={cats}
+              onChange={(next) => {
+                setCats(next);
+                setItems([]);
+              }}
+            />
           </>
         ) : null}
 

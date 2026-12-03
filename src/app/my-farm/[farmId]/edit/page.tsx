@@ -1,7 +1,7 @@
 import { titled } from '@/lib/titles';
 import { notFound } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
-import { COUNTY_FOCUS, listCounties, listFarmCategories, listPilotSubCounties } from '@/domains/reference/queries';
+import { COUNTY_FOCUS, listCounties, listCategoryGroups, listPilotSubCounties } from '@/domains/reference/queries';
 import { getFarmForEdit } from '@/domains/farms/queries';
 import { requireViewer } from '@/lib/auth/viewer';
 import { displayPhone } from '@/lib/phone';
@@ -16,7 +16,7 @@ export default async function EditFarmPage({ params }: { params: Promise<{ farmI
   const locale = (await getLocale()) as Locale;
   const [farm, categories, counties, subCounties] = await Promise.all([
     getFarmForEdit(viewer.id, farmId),
-    listFarmCategories(locale),
+    listCategoryGroups(locale),
     listCounties(),
     listPilotSubCounties(),
   ]);
@@ -28,7 +28,11 @@ export default async function EditFarmPage({ params }: { params: Promise<{ farmI
         phone_public: farm.phone_public ? displayPhone(farm.phone_public) : '',
         whatsapp: farm.whatsapp ? displayPhone(farm.whatsapp) : '',
       }}
-      categories={(categories ?? []).map((c) => ({ slug: c.slug, name: c.name }))}
+      groups={(categories ?? []).map((g) => ({
+        slug: g.slug,
+        name: g.name,
+        categories: g.categories.map((c) => ({ slug: c.slug, name: c.name })),
+      }))}
       counties={(counties ?? []).map((c) => ({ ...c, focus: COUNTY_FOCUS[c.code] ?? null }))}
       subCounties={subCounties}
     />

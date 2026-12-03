@@ -71,14 +71,11 @@ if (phone === undefined) {
   console.error('That phone number is not a Kenyan mobile number.');
   process.exit(1);
 }
-const emailIn = (await ask('Email (Enter to skip): ')).toLowerCase();
+// Every account has an email (Dec 2026).
+const emailIn = (await ask('Email: ')).toLowerCase();
 const email = emailIn || null;
-if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
   console.error('That email address does not look right.');
-  process.exit(1);
-}
-if (!phone && !email) {
-  console.error('Give a phone number, an email, or both.');
   process.exit(1);
 }
 
@@ -86,13 +83,14 @@ const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false, onnotic
 try {
   const [existing] = await sql`
     select id from auth.users
-    where (${phone}::text is not null and phone = ${phone}) or (${email}::text is not null and email = ${email})
+    where (${phone}::text is not null and phone = ${phone}) or email = ${email}
     limit 1`;
 
   let id;
   if (existing) {
     id = existing.id;
     console.log('An account with that phone/email exists; making it admin (password unchanged).');
+    await sql`update auth.users set email = coalesce(email, ${email}) where id = ${id}`;
   } else {
     const password = await askHidden('Password (8+ characters): ');
     const again = await askHidden('Password again: ');

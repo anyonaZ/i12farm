@@ -116,7 +116,16 @@ export function SignInDetailsForm({
         />
       </Field>
       <Field id="s-email" label={`${ta('emailLabel')}${email ? ` · ${emailVerified ? t('verified') : t('unverified')}` : ''}`}>
-        <input id="s-email" name="email" type="email" inputMode="email" defaultValue={email} autoComplete="email" className="input" />
+        <input
+          id="s-email"
+          name="email"
+          type="email"
+          inputMode="email"
+          required
+          defaultValue={email}
+          autoComplete="email"
+          className="input"
+        />
       </Field>
       {hasPassword ? (
         <Field id="s-current" label={t('currentPassword')}>

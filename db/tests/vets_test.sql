@@ -13,7 +13,7 @@ update public.farms set phone_public = '0722000008' where id = :'vetfarm';
 set role authenticated;
 select set_config('app.user_id', :'buyer', false);
 select id as vr1, number as vr1n, vets_alerted from public.request_vet(jsonb_build_object(
-  'county_code', 42, 'animal', 'pigs', 'place', 'Ahero market', 'description', 'Sow not eating since yesterday',
+  'county_code', 42, 'animal', 'pig-farming', 'place', 'Ahero market', 'description', 'Sow not eating since yesterday',
   'contact_phone', '0712345678')) \gset
 select set_config('test.vr1', :'vr1', false);
 \echo vets alerted: :vets_alerted
@@ -73,7 +73,7 @@ select set_config('app.user_id', '', false);
 do $$
 declare rid uuid;
 begin
-  rid := (public.create_service_request(null, '0733111222', null, 42::smallint, null, 'goats', null, 'this_week', 'web')).id;
+  rid := (public.create_service_request(null, '0733111222', null, 42::smallint, null, 'goat-sheep-farming', null, 'this_week', 'web')).id;
   update public.service_requests set created_at = now() - interval '3 days' where id = rid;
   perform public.run_maintenance();
   if (select status from public.service_requests where id = rid) <> 'expired' then

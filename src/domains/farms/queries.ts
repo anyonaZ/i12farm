@@ -155,7 +155,7 @@ export async function farmsInBox(
     (tx) => tx<FarmSummary[]>`
     select ${tx.unsafe(SUMMARY_COLUMNS)}
     from public.farms_in_bbox(${box.west}, ${box.south}, ${box.east}, ${box.north},
-                              ${category ? [category] : null}::text[], ${county}::smallint, 500)`,
+                              public.category_filter(${category}::text), ${county}::smallint, 500)`,
   );
 }
 
@@ -169,7 +169,7 @@ export async function searchFarms(
     userId,
     (tx) => tx<FarmSummary[]>`
     select ${tx.unsafe(SUMMARY_COLUMNS)}
-    from public.search_farms(${q}, ${category ? [category] : null}::text[], ${county}::smallint, 50)`,
+    from public.search_farms(${q}, public.category_filter(${category}::text), ${county}::smallint, 50)`,
   );
 }
 

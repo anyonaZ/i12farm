@@ -5,6 +5,18 @@ function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
+/** Field Pin map markers: the logo's own colours (full colour on light, reversed on dark). */
+export function pinColours() {
+  return {
+    pin: token('--logo-pin', '#047857'),
+    rows: token('--logo-rows', '#ffffff'),
+    sun: token('--logo-sun', '#c6f36b'),
+    outline: token('--color-surface', '#ffffff'),
+    badge: token('--color-lime', '#c6f36b'),
+    badgeTick: '#0a1f16',
+  };
+}
+
 export function mapColors() {
   return {
     pin: token('--color-sprout-deep', '#067647'),

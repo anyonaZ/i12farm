@@ -11,7 +11,7 @@
 -- Superuser setup for tests: a draft farm owned by the farmer.
 reset role;
 insert into public.farms (id, owner_id, name, categories, county_code, status)
-values ('10000000-0000-4000-8000-0000000000d1', :'farmer', 'Draft Shamba', '{vegetables}', 43, 'draft');
+values ('10000000-0000-4000-8000-0000000000d1', :'farmer', 'Draft Shamba', '{cabbage-kale-spinach}', 43, 'draft');
 insert into public.listings (farm_id, type, title, unit, price_kes)
 values ('10000000-0000-4000-8000-0000000000d1', 'produce', 'Draft greens', 'kg', 40);
 
@@ -237,7 +237,7 @@ end $$;
 
 do $$ begin
   insert into public.farms (owner_id, managed_by, name, categories, county_code)
-  values (null, auth.uid(), 'Not my farm', '{dairy}', 43);
+  values (null, auth.uid(), 'Not my farm', '{dairy-farming}', 43);
   raise exception 'FAIL: a non-agent created an agent-managed farm';
 exception when insufficient_privilege or with_check_option_violation then
   raise notice 'ok  only field agents create farms for others';
@@ -288,7 +288,7 @@ do $$
 declare fid uuid;
 begin
   insert into public.farms (owner_id, managed_by, name, farmer_name, categories, county_code, status)
-  values (null, auth.uid(), 'Kendu Bay Layers', 'Anyango R.', '{poultry}', 43, 'published')
+  values (null, auth.uid(), 'Kendu Bay Layers', 'Anyango R.', '{improved-kienyeji-chicken}', 43, 'published')
   returning id into fid;
   insert into public.farm_locations (farm_id, location, source) values (fid, 'SRID=4326;POINT(34.640 -0.360)', 'agent');
   if (select public_location from public.farms where id = fid) is null then
@@ -384,7 +384,7 @@ do $$
 declare r record; loc_x double precision;
 begin
   select * into r from public.create_farm('{
-    "name": "Kendu Greens", "farmer_name": "Dev Farmer", "categories": ["vegetables"],
+    "name": "Kendu Greens", "farmer_name": "Dev Farmer", "categories": ["cabbage-kale-spinach"],
     "county_code": 43, "place_name": "Kendu Bay", "visibility": "approximate",
     "lng": 34.651, "lat": -0.371, "phone": "0712345678",
     "listings": [{"product_slug": "kale-sukuma", "price_kes": 45, "quantity": 100},
@@ -400,14 +400,14 @@ begin
 end $$;
 
 do $$ begin
-  perform * from public.create_farm('{"name": "Nowhere", "categories": ["dairy"], "county_code": 43, "lng": 10, "lat": 50}'::jsonb);
+  perform * from public.create_farm('{"name": "Nowhere", "categories": ["dairy-farming"], "county_code": 43, "lng": 10, "lat": 50}'::jsonb);
   raise exception 'FAIL: pin outside Kenya accepted';
 exception when invalid_parameter_value then
   raise notice 'ok  pins outside Kenya are refused';
 end $$;
 
 do $$ begin
-  perform * from public.create_farm('{"name": "Proxy Farm", "categories": ["dairy"], "county_code": 43, "lng": 34.5, "lat": -0.5, "for_farmer": true}'::jsonb);
+  perform * from public.create_farm('{"name": "Proxy Farm", "categories": ["dairy-farming"], "county_code": 43, "lng": 34.5, "lat": -0.5, "for_farmer": true}'::jsonb);
   raise exception 'FAIL: a non-agent created a farm for someone else';
 exception when insufficient_privilege or with_check_option_violation then
   raise notice 'ok  only agents enrol farms for other farmers';
@@ -418,7 +418,7 @@ select set_config('app.user_id', '00000000-0000-4000-8000-0000000000a1', false);
 do $$
 declare r record;
 begin
-  select * into r from public.create_farm('{"name": "Oyugis Layers", "farmer_name": "Akinyi B.", "categories": ["poultry"], "county_code": 43, "lng": 34.73, "lat": -0.51, "for_farmer": true, "listings": [{"product_slug": "eggs", "price_kes": 440}]}'::jsonb);
+  select * into r from public.create_farm('{"name": "Oyugis Layers", "farmer_name": "Akinyi B.", "categories": ["layer-egg-production"], "county_code": 43, "lng": 34.73, "lat": -0.51, "for_farmer": true, "listings": [{"product_slug": "eggs", "price_kes": 440}]}'::jsonb);
   if (select managed_by from public.farms where id = r.id) <> auth.uid() then raise exception 'FAIL: agent-enrolled farm not managed by agent'; end if;
   if (select sum(mine) from public.pilot_progress()) < 1 then raise exception 'FAIL: agent progress missing'; end if;
   raise notice 'ok  agents enrol farms and see their own progress';

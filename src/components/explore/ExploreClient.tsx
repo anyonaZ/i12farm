@@ -12,7 +12,10 @@ import { DESKTOP, useMedia } from '@/lib/use-media';
 import type { FarmSummary } from '@/domains/farms/types';
 
 interface Props {
+  /** Every activity, for the names on farm cards. */
   categories: { slug: string; name: string }[];
+  /** The category groups: the filter chips (a group shows every activity in it). */
+  groups: { slug: string; name: string }[];
   counties: { code: number; name: string; focus: [number, number] | null }[];
   /** From the link (/?q=milk&county=47), e.g. "Find farms" on the prices page. */
   initialQ?: string;
@@ -22,7 +25,7 @@ interface Props {
 const KENYA_VIEW: { center: [number, number]; zoom: number } = { center: [35.6, -0.7], zoom: 6.2 };
 const SHEET_COLLAPSED = 214;
 
-export function ExploreClient({ categories, counties, initialQ = '', initialCounty = null }: Props) {
+export function ExploreClient({ categories, groups, counties, initialQ = '', initialCounty = null }: Props) {
   const t = useTranslations('explore');
   const tAll = useTranslations();
   const [inView, setInView] = useState<FarmSummary[]>([]);
@@ -154,7 +157,7 @@ export function ExploreClient({ categories, counties, initialQ = '', initialCoun
 
   // Say what is narrowing the results, and offer the one tap that widens them.
   const countyName = counties.find((c) => c.code === county)?.name;
-  const catLabel = categories.find((c) => c.slug === cat)?.name;
+  const catLabel = groups.find((g) => g.slug === cat)?.name;
   const emptyState = (compact: boolean) => (
     <div className={compact ? 'flex flex-col items-start gap-2 px-4 pb-4' : 'flex flex-col items-start gap-3'}>
       <p className={compact ? 'text-sm text-soil' : 'text-soil'}>
@@ -237,7 +240,7 @@ export function ExploreClient({ categories, counties, initialQ = '', initialCoun
       <Chip pressed={cat === null} onClick={() => setCat(null)}>
         {t('all')}
       </Chip>
-      {categories.map((c) => (
+      {groups.map((c) => (
         <Chip
           key={c.slug}
           pressed={cat === c.slug}

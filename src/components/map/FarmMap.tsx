@@ -1,6 +1,8 @@
 'use client';
 
-import { mapColors } from '@/lib/theme-colors';
+import { MapPin } from '@/components/Logo';
+import { mapColors, pinColours } from '@/lib/theme-colors';
+import { fieldPinSvg, markerWidth } from '@/lib/field-pin';
 import { resolvedTheme, useResolvedTheme } from '@/lib/use-theme';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
@@ -192,7 +194,11 @@ function VectorMap({
       map.touchZoomRotate.disableRotation();
       mapRef.current = map;
 
-      map.on('load', () => {
+      map.on('load', async () => {
+        // Farm pins are the Field Pin mark (brand guide: map markers), drawn once per
+        // look: normal or selected (bigger), each with or without the verified tick.
+        await addPinImages(map);
+        if (cancelled) return;
         map.addSource('farms', {
           type: 'geojson',
           data: toGeoJSON(latest.current.points, latest.current.selectedId),
@@ -237,14 +243,21 @@ function VectorMap({
           });
         map.addLayer({
           id: 'farm-points',
-          type: 'circle',
+          type: 'symbol',
           source: 'farms',
           filter: ['!', ['has', 'point_count']],
-          paint: {
-            'circle-color': ['case', ['get', 'selected'], mapColors().selected, mapColors().pin],
-            'circle-radius': ['case', ['get', 'selected'], 13, 10],
-            'circle-stroke-width': ['case', ['get', 'verified'], 4, 2.5],
-            'circle-stroke-color': ['case', ['get', 'verified'], mapColors().verified, mapColors().pinStroke],
+          layout: {
+            'icon-image': [
+              'case',
+              ['get', 'selected'],
+              ['case', ['get', 'verified'], 'pin-selected-verified', 'pin-selected'],
+              ['case', ['get', 'verified'], 'pin-verified', 'pin'],
+            ],
+            'icon-anchor': 'bottom',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            // The selected farm draws last, on top of its neighbours.
+            'symbol-sort-key': ['case', ['get', 'selected'], 1, 0],
           },
         });
         ready.current = true;
@@ -336,16 +349,27 @@ function VectorMap({
         </div>
       ) : null}
       {centerPin ? (
-        <svg
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[52px] w-10 -translate-x-1/2 -translate-y-full drop-shadow-md"
-          viewBox="0 0 40 52"
-          aria-hidden="true"
-        >
-          <path d="M20 51C14 42 2 33 2 20a18 18 0 0 1 36 0c0 13-12 22-18 31z" style={{ fill: 'var(--color-forest)' }} />
-          <circle cx="20" cy="20" r="7" style={{ fill: 'var(--color-lime)' }} />
-        </svg>
+        <MapPin height={54} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md" />
       ) : null}
     </div>
+  );
+}
+
+async function addPinImages(map: MlMap) {
+  const colours = pinColours();
+  const looks: [string, number, boolean][] = [
+    ['pin', 34, false],
+    ['pin-verified', 34, true],
+    ['pin-selected', 46, false],
+    ['pin-selected-verified', 46, true],
+  ];
+  await Promise.all(
+    looks.map(async ([name, height, verified]) => {
+      const img = new Image(markerWidth(height) * 2, height * 2);
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fieldPinSvg({ height, colours, verified, scale: 2 }))}`;
+      await img.decode().catch(() => undefined);
+      if (!map.hasImage(name)) map.addImage(name, img, { pixelRatio: 2 });
+    }),
   );
 }
 
