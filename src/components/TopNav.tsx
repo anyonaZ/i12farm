@@ -11,8 +11,9 @@ import { Badge, useNavCounts } from '@/components/use-nav-counts';
 
 // Laptop and desktop navigation (the bottom tab bar is for phones). From 1024 to
 // 1279 px the items show icons only (names in a tooltip and for screen readers).
-const ITEMS: { href: string; key: 'explore' | 'orders' | 'vets' | 'prices' | 'ebooks' | 'inbox' | 'myFarm'; icon: IconName }[] = [
+const ITEMS: { href: string; key: 'explore' | 'market' | 'orders' | 'vets' | 'prices' | 'ebooks' | 'inbox' | 'myFarm'; icon: IconName }[] = [
   { href: '/', key: 'explore', icon: 'compass' },
+  { href: '/market', key: 'market', icon: 'store' },
   { href: '/orders', key: 'orders', icon: 'bag' },
   { href: '/vets', key: 'vets', icon: 'cross' },
   { href: '/prices', key: 'prices', icon: 'trend' },

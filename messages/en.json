@@ -1055,7 +1055,8 @@
     "messages": "Messages",
     "inbox": "Inbox",
     "privacy": "Privacy notice",
-    "ebooks": "Ebooks"
+    "ebooks": "Ebooks",
+    "market": "Market"
   },
   "forms": {
     "required": "Please fill this in.",
@@ -1114,5 +1115,58 @@
     "flagVerified": "verified",
     "flagTours": "visits",
     "flagSponsored": "sponsored"
+  },
+  "market": {
+    "title": "Market",
+    "subtitle": "Buy straight from farms across Kenya. Prices are set by the farmers.",
+    "search": "Search the Market",
+    "searchPlaceholder": "Eggs, honey, kienyeji chicken…",
+    "go": "Search",
+    "county": "County",
+    "allKenya": "All of Kenya",
+    "sortLabel": "Sort",
+    "sort": {
+      "recommended": "Recommended",
+      "lowest": "Lowest price",
+      "nearest": "Nearest to me",
+      "newest": "Newest"
+    },
+    "verifiedOnly": "Verified farms",
+    "locating": "Finding where you are…",
+    "noLocation": "Location is off, so we can't sort by distance.",
+    "categoriesLabel": "Categories",
+    "typesLabel": "Kinds of listing",
+    "allProducts": "All products",
+    "anyType": "Everything",
+    "types": {
+      "produce": "Produce",
+      "livestock": "Livestock",
+      "input": "Farm inputs",
+      "service": "Services",
+      "experience": "Farm visits"
+    },
+    "rails": {
+      "sponsored": "Sponsored",
+      "sponsoredNote": "Farms pay for these spots. It never changes the order of other products.",
+      "deals": "Hot deals",
+      "dealsNote": "Price cut by 10% or more from a price held for at least a week this month.",
+      "trending": "Trending this week",
+      "trendingNote": "More buyers than usual are looking at these.",
+      "visits": "Farm visits and tours",
+      "fresh": "New on the Market"
+    },
+    "seeAll": "See all",
+    "results": "{n, plural, =0 {No products} one {1 product} other {# products}}",
+    "clear": "Clear filters",
+    "empty": "No products match.",
+    "emptyHint": "Try another word or county, or find farms on the map.",
+    "findFarms": "Find farms on the map",
+    "showMore": "Show more ({n} left)",
+    "off": "−{pct}%",
+    "trendingBadge": "Trending",
+    "belowMedian": "Below county average",
+    "yours": "Your listing",
+    "km": "{n} km",
+    "howOrdered": "Products are ordered by the farm's score: verified, reviews, visitors, complete details and reliability, with a small bonus for farm tours. Paying never moves a product up; paid products appear only in spots marked Sponsored (at most 2 in every 10)."
   }
 }

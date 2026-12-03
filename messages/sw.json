@@ -1055,7 +1055,8 @@
     "messages": "Ujumbe",
     "inbox": "Ujumbe",
     "privacy": "Ilani ya faragha",
-    "ebooks": "Vitabu"
+    "ebooks": "Vitabu",
+    "market": "Soko"
   },
   "forms": {
     "required": "Tafadhali jaza hapa.",
@@ -1114,5 +1115,58 @@
     "flagVerified": "limethibitishwa",
     "flagTours": "ziara",
     "flagSponsored": "limedhaminiwa"
+  },
+  "market": {
+    "title": "Soko",
+    "subtitle": "Nunua moja kwa moja kutoka kwa mashamba kote Kenya. Bei huwekwa na wakulima.",
+    "search": "Tafuta sokoni",
+    "searchPlaceholder": "Mayai, asali, kuku wa kienyeji…",
+    "go": "Tafuta",
+    "county": "Kaunti",
+    "allKenya": "Kenya yote",
+    "sortLabel": "Panga",
+    "sort": {
+      "recommended": "Zinazopendekezwa",
+      "lowest": "Bei ya chini",
+      "nearest": "Karibu nami",
+      "newest": "Mpya zaidi"
+    },
+    "verifiedOnly": "Mashamba yaliyothibitishwa",
+    "locating": "Tunatafuta ulipo…",
+    "noLocation": "Mahali pamezimwa, kwa hiyo hatuwezi kupanga kwa umbali.",
+    "categoriesLabel": "Aina",
+    "typesLabel": "Aina za bidhaa",
+    "allProducts": "Bidhaa zote",
+    "anyType": "Zote",
+    "types": {
+      "produce": "Mazao",
+      "livestock": "Mifugo",
+      "input": "Pembejeo",
+      "service": "Huduma",
+      "experience": "Ziara za shamba"
+    },
+    "rails": {
+      "sponsored": "Imedhaminiwa",
+      "sponsoredNote": "Mashamba hulipia nafasi hizi. Haibadilishi mpangilio wa bidhaa nyingine.",
+      "deals": "Ofa motomoto",
+      "dealsNote": "Bei imeshuka kwa 10% au zaidi kutoka bei iliyodumu angalau wiki moja mwezi huu.",
+      "trending": "Zinazovuma wiki hii",
+      "trendingNote": "Wanunuzi wengi kuliko kawaida wanaziangalia.",
+      "visits": "Ziara na matembezi ya shamba",
+      "fresh": "Mpya sokoni"
+    },
+    "seeAll": "Ona zote",
+    "results": "{n, plural, =0 {Hakuna bidhaa} one {Bidhaa 1} other {Bidhaa #}}",
+    "clear": "Ondoa vichujio",
+    "empty": "Hakuna bidhaa zinazolingana.",
+    "emptyHint": "Jaribu neno au kaunti nyingine, au tafuta mashamba kwenye ramani.",
+    "findFarms": "Tafuta mashamba kwenye ramani",
+    "showMore": "Onyesha zaidi ({n} zimebaki)",
+    "off": "−{pct}%",
+    "trendingBadge": "Inavuma",
+    "belowMedian": "Chini ya wastani wa kaunti",
+    "yours": "Bidhaa yako",
+    "km": "km {n}",
+    "howOrdered": "Bidhaa hupangwa kwa alama ya shamba: kuthibitishwa, maoni, wageni, maelezo kamili na uaminifu, pamoja na ziada ndogo kwa ziara za shamba. Kulipa hakupandishi bidhaa; bidhaa zilizolipiwa huonekana tu kwenye nafasi zilizoandikwa Imedhaminiwa (zisizozidi 2 kati ya kila 10)."
   }
 }
