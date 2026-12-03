@@ -5,8 +5,10 @@ import { isDbConfigured } from '@/lib/db';
 import type { Locale } from '@/i18n/config';
 
 // Explore: full-screen map of published farms, search, category-group chips and a
-// bottom sheet of the farms in view.
-export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ q?: string; county?: string }> }) {
+// bottom sheet of the farms in view, ordered Sponsored first, then by the organic
+// farm score (verified, reviews, visitors, complete listings, tours).
+// Links: /?q=milk&county=47&cat=poultry (e.g. the prices page).
+export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ q?: string; county?: string; cat?: string }> }) {
   const sp = await searchParams;
   const locale = (await getLocale()) as Locale;
   const [categories, groups, pilots] = await Promise.all([listFarmCategories(locale), listCategoryGroups(locale), listPilotCounties()]);
@@ -29,6 +31,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         counties={(pilots ?? []).map((c) => ({ ...c, focus: COUNTY_FOCUS[c.code] ?? null }))}
         initialQ={(sp.q ?? '').slice(0, 80)}
         initialCounty={pilots?.find((c) => String(c.code) === sp.county)?.code ?? null}
+        initialCat={groups?.find((g) => g.slug === sp.cat)?.slug ?? null}
       />
     </main>
   );

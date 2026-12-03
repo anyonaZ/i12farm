@@ -232,3 +232,20 @@ export async function saveFeeSettings(input: { collection: FeeRuleText; payout: 
     }),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Farm ranking (Dec 2026): score weights for the farm list, map and search
+// ---------------------------------------------------------------------------
+
+const WEIGHT_KEYS = ['verified', 'rating', 'popularity', 'nearness', 'completeness', 'reliability', 'tours'] as const;
+export type RankWeights = Record<(typeof WEIGHT_KEYS)[number], number>;
+
+export async function saveRankingSettings(input: { weights: RankWeights }) {
+  const weights = Object.fromEntries(WEIGHT_KEYS.map((k) => [k, Math.round(Number(input.weights[k]))])) as RankWeights;
+  if (WEIGHT_KEYS.some((k) => !(weights[k] >= 0 && weights[k] <= 50))) return { ok: false as const, error: 'each weight must be 0 to 50' };
+  return run((me) =>
+    withUser(me, async (tx) => {
+      await tx`select public.admin_set_setting('rank_weights', ${tx.json(weights)})`;
+    }),
+  );
+}

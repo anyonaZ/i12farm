@@ -556,11 +556,11 @@
     "importRowError": "Mstari {row}: {reason}",
     "autoComplete": "Siku kabla oda iliyo tayari ikamilike yenyewe",
     "unpaidHours": "Saa kabla oda isiyolipwa ighairiwe",
-    "plans": "Mipango ya kuangazia",
+    "plans": "Mipango ya udhamini",
     "plansHint": "Mpango mmoja kwa kila mstari: siku, bei kwa KES.",
     "runUpkeep": "Endesha usafishaji wa oda sasa",
-    "upkeepDone": "{completed} zimekamilika, {cancelled} zimesitishwa, {declined} zisizojibiwa zimekataliwa, maombi {expired} ya malipo yameisha, vipindi {ended} vya kuangaziwa vimeisha.",
-    "promotionRevenue": "Kuangazia mashamba",
+    "upkeepDone": "{completed} zimekamilika, {cancelled} zimesitishwa, {declined} zisizojibiwa zimekataliwa, maombi {expired} ya malipo yameisha, vipindi {ended} vya udhamini vimeisha.",
+    "promotionRevenue": "Mashamba yaliyodhaminiwa",
     "kpi": {
       "orders": "Oda zilizowekwa",
       "paid": "Oda zilizolipwa",
@@ -604,9 +604,9 @@
     "confirmUnverify": "Ondoa alama ya Limethibitishwa kwa {farm}?"
   },
   "featured": {
-    "badge": "Linaangaziwa",
-    "title": "Angazia shamba lako",
-    "intro": "Mashamba yanayoangaziwa yanaonekana kwanza kwenye ramani na utafutaji, yakiwa na beji ya Linaangaziwa, kwa siku utakazochagua.",
+    "badge": "Imedhaminiwa",
+    "title": "Dhamini shamba lako",
+    "intro": "Mashamba yaliyodhaminiwa yanaonekana kwanza kwenye ramani, orodha ya mashamba na utafutaji, yakiwa na alama ya Imedhaminiwa, kwa siku utakazochagua.",
     "plan": "Siku {days}",
     "choose": "Chagua mpango",
     "phone": "Nambari ya M-Pesa",
@@ -614,11 +614,11 @@
     "waiting": "Angalia simu na uweke PIN ya M-Pesa.",
     "simulatePay": "Majaribio: lipa",
     "simulateCancel": "Majaribio: ghairi kwenye simu",
-    "active": "{farm} linaangaziwa hadi {date}.",
+    "active": "{farm} limedhaminiwa hadi {date}.",
     "failed": "Malipo hayakufaulu: {reason}",
     "tryAgain": "Tuma ombi tena",
-    "cta": "Angazia shamba hili",
-    "until": "Linaangaziwa hadi {date}",
+    "cta": "Dhamini shamba hili",
+    "until": "Limedhaminiwa hadi {date}",
     "extend": "Ongeza muda",
     "newPlanAfter": "Mpango mpya unaanza wa sasa ukiisha.",
     "errors": {
@@ -1044,7 +1044,7 @@
     "editFarm": "Hariri shamba",
     "myFarm": "Shamba Langu",
     "payoutDetails": "Tunapotuma pesa zako",
-    "featureFarm": "Angazia shamba lako",
+    "featureFarm": "Dhamini shamba lako",
     "pinFarm": "Weka shamba lako",
     "vets": "Madaktari wa mifugo",
     "farmNotFound": "Shamba halikupatikana",
@@ -1085,5 +1085,34 @@
     "comingSoon": "Vinakuja hivi karibuni",
     "shelves": "Rafu tunazojaza",
     "explore": "Tazama mashamba kwa sasa"
+  },
+  "adminHome": {
+    "rankingTitle": "Mpangilio wa orodha ya mashamba na utafutaji",
+    "rankingIntro": "Alama kwa kila sehemu ya alama ya shamba, zinazopanga orodha ya mashamba kwenye ukurasa wa mwanzo na matokeo ya utafutaji baada ya mashamba yaliyodhaminiwa. Kulipa hakuongezi alama.",
+    "weights": {
+      "verified": "Limethibitishwa",
+      "rating": "Maoni",
+      "popularity": "Wageni na oda",
+      "nearness": "Katika kaunti iliyochaguliwa",
+      "completeness": "Picha, bei, akiba",
+      "reliability": "Hukubali oda",
+      "tours": "Nyongeza ya ziara na mafunzo"
+    },
+    "rankingTotal": "Jumla bila nyongeza ya ziara: alama {total} (mpango ni 100).",
+    "previewTitle": "Muhtasari wa mpangilio",
+    "previewIntro": "Alama 30 za juu katika kaunti zote, sehemu kwa sehemu. Wageni na oda hulinganishwa ndani ya kila kaunti.",
+    "farm": "Shamba",
+    "parts": {
+      "trust": "Imani",
+      "popularity": "Umaarufu",
+      "nearness": "Karibu",
+      "completeness": "Ukamilifu",
+      "reliability": "Uaminifu"
+    },
+    "score": "Alama",
+    "flags": "Maelezo",
+    "flagVerified": "limethibitishwa",
+    "flagTours": "ziara",
+    "flagSponsored": "limedhaminiwa"
   }
 }

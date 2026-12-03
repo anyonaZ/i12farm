@@ -108,3 +108,32 @@ export async function adminVetRequests(viewer: Viewer): Promise<{ requests: Admi
     return { requests, vetHours: row.h };
   });
 }
+
+export interface AdminRankRow {
+  farm_id: string;
+  name: string;
+  county_name: string;
+  verified: boolean;
+  featured: boolean;
+  trust: number;
+  popularity: number;
+  nearness: number;
+  completeness: number;
+  reliability: number;
+  score: number;
+  has_tours: boolean;
+}
+
+/** Settings: score parts per farm (the 30 highest). */
+export async function adminFarmRanking(viewer: Viewer): Promise<AdminRankRow[]> {
+  const rows = await withUser(viewer.id, (tx) => tx<AdminRankRow[]>`select * from public.admin_farm_rank(null) limit 30`);
+  return rows.map((r) => ({
+    ...r,
+    trust: Number(r.trust),
+    popularity: Number(r.popularity),
+    nearness: Number(r.nearness),
+    completeness: Number(r.completeness),
+    reliability: Number(r.reliability),
+    score: Number(r.score),
+  }));
+}
