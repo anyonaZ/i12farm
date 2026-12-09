@@ -1,5 +1,6 @@
 import 'server-only';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
+import { copyFile, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { AwsClient } from 'aws4fetch';
 
@@ -16,9 +17,34 @@ export const MAX_PHOTO_BYTES = 2_000_000;
 export const MAX_PHOTOS_PER_FARM = 8;
 
 const driver = (process.env.MEDIA_DRIVER ?? (process.env.S3_BUCKET ? 's3' : 'local')) as 'local' | 's3';
+
+// Hostinger's Node.js web apps run each build from a fresh folder,
+// /home/<user>/domains/<domain>/hbuilds/versions/<build>/nodejs, and keep only
+// the last three builds. A ./data/media inside that folder is therefore left
+// behind (and later deleted) on every deploy, so photos vanish. On Hostinger we
+// keep them beside hbuilds instead (/home/<user>/domains/<domain>/media),
+// which deployments never touch.
+const cwd = process.cwd();
+const hostingerSite = cwd.includes('/hbuilds/') ? cwd.slice(0, cwd.indexOf('/hbuilds/')) : null;
+
 const localRoot = resolve(
-  /*turbopackIgnore: true*/ process.env.MEDIA_DIR ?? join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'media'),
+  /*turbopackIgnore: true*/ process.env.MEDIA_DIR ??
+    (hostingerSite ? join(/*turbopackIgnore: true*/ hostingerSite, 'media') : join(/*turbopackIgnore: true*/ cwd, 'data', 'media')),
 );
+
+// Photos uploaded before this fix sit in ./data/media of earlier builds that
+// Hostinger still keeps. When a photo is missing, look there once and copy it over.
+function legacyRoots(): string[] {
+  if (!hostingerSite || process.env.MEDIA_DIR) return [];
+  const versions = join(/*turbopackIgnore: true*/ hostingerSite, 'hbuilds', 'versions');
+  try {
+    return readdirSync(/*turbopackIgnore: true*/ versions).map((b) =>
+      join(/*turbopackIgnore: true*/ versions, b, 'nodejs', 'data', 'media'),
+    );
+  } catch {
+    return [];
+  }
+}
 
 let s3: AwsClient | null = null;
 function s3Client(): AwsClient {
@@ -62,7 +88,19 @@ export async function deleteMedia(path: string): Promise<void> {
 
 export async function readLocalMedia(path: string): Promise<Buffer | null> {
   if (driver !== 'local' || !MEDIA_PATH_RE.test(path)) return null;
-  return readFile(/*turbopackIgnore: true*/ localPath(path)).catch(() => null);
+  const file = localPath(path);
+  const bytes = await readFile(/*turbopackIgnore: true*/ file).catch(() => null);
+  if (bytes) return bytes;
+  for (const root of legacyRoots()) {
+    const old = join(/*turbopackIgnore: true*/ root, path);
+    const found = await readFile(/*turbopackIgnore: true*/ old).catch(() => null);
+    if (!found) continue;
+    await mkdir(/*turbopackIgnore: true*/ dirname(file), { recursive: true })
+      .then(() => copyFile(/*turbopackIgnore: true*/ old, file))
+      .catch(() => undefined);
+    return found;
+  }
+  return null;
 }
 
 /** Identify the image type from its first bytes; the browser's declared type is not trusted. */
