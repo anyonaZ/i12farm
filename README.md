@@ -224,7 +224,10 @@ See "Hosting" in `HANDOFF.md` for the recommended free setups. Whatever the host
 3. Photos: by default they go to `./data/media`, which only works where the app folder survives a deploy (a VPS).
    On Hostinger Cloud / Web App hosting each deploy runs from a fresh `hbuilds/versions/<build>` folder, so the app
    detects that and keeps photos in `/home/<user>/domains/<domain>/media` instead (override with `MEDIA_DIR`).
-   On hosts without a lasting disk at all (Vercel, Render free), set the `S3_*` variables (Cloudflare R2).
+   For photos that survive anything happening to the server, set the `S3_*` variables (Cloudflare R2, see
+   `.env.example`). The bucket becomes the master copy, the disk keeps a cached copy, photos are still served at
+   `/media`, and photos already on disk are copied up automatically after the next start. If the bucket can't be
+   reached, uploads are kept on disk and copied up later.
 4. Make yourself admin once:
    `psql "$DATABASE_URL" -c "update profiles set roles = roles || '{admin}' where id = (select id from auth.users where phone = '2547XXXXXXXX')"`
 5. Add repository secrets `DATABASE_URL` and `BACKUP_PASSPHRASE` for the nightly backup, rollup and order-upkeep workflow (or set `CRON_SECRET` and call `/api/cron/maintenance` hourly from any scheduler).
