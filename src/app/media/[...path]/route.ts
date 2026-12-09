@@ -8,7 +8,8 @@ const TYPES: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', p
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join('/');
   const bytes = await readLocalMedia(path);
-  if (!bytes) return new NextResponse(null, { status: 404 });
+  // A miss must not be cached (by a CDN or the browser): the file may be recovered later.
+  if (!bytes) return new NextResponse(null, { status: 404, headers: { 'cache-control': 'no-store' } });
   return new NextResponse(new Uint8Array(bytes), {
     headers: {
       'content-type': TYPES[path.split('.').pop() ?? ''] ?? 'application/octet-stream',

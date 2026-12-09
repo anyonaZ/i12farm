@@ -1,5 +1,6 @@
 import { CATEGORY_HUE, CATEGORY_ICON, IconShapes } from '@/components/Icon';
 import { publicMediaUrl } from '@/lib/media-url';
+import { CoverPhoto } from './CoverPhoto';
 
 // A farm's first photo, or a generated cover (category colour, contour lines,
 // category icon) so farms without photos still look cared for.
@@ -26,12 +27,6 @@ export function FarmCover({
   sizes?: string;
 }) {
   const url = publicMediaUrl(coverPath);
-  if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return (
-      <img src={url} alt={name} sizes={sizes} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className ?? ''}`} />
-    );
-  }
   const cat = category ?? 'vegetables';
   const hue = CATEGORY_HUE[cat] ?? 140;
   const r = seeded(id + name);
@@ -41,7 +36,7 @@ export function FarmCover({
     return `M-10 ${y.toFixed(1)} C 60 ${(y - a).toFixed(1)}, 120 ${(y + a).toFixed(1)}, 210 ${(y - a / 2).toFixed(1)}`;
   });
   const gid = `cover-${id}`;
-  return (
+  const generated = (
     <svg
       viewBox="0 0 200 140"
       preserveAspectRatio="xMidYMid slice"
@@ -73,4 +68,6 @@ export function FarmCover({
       </g>
     </svg>
   );
+  if (url) return <CoverPhoto src={url} alt={name} sizes={sizes} className={className} fallback={generated} />;
+  return generated;
 }
