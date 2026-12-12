@@ -1,6 +1,6 @@
 import 'server-only';
 import { createCipheriv, randomBytes, timingSafeEqual } from 'node:crypto';
-import { demoMode } from '@/lib/demo';
+import { demoMode, isProductionBuild } from '@/lib/demo';
 import { siteUrl } from '@/lib/env';
 
 // Pesi Pay (Switchlink) gateway: M-Pesa STK collections, disbursements to
@@ -28,6 +28,14 @@ export const pesiMode: PesiMode = ((): PesiMode => {
   if (env === 'simulate' || !process.env.PESI_CLIENT_ID) return demoMode ? 'simulate' : 'off';
   return 'sandbox';
 })();
+
+/**
+ * A live site whose payments are not real (demo mode, or Pesi's test system):
+ * anyone can "pay" with a simulated or test prompt, so things sold for real
+ * money (paid ebooks) must not be handed over. Free books still work, and
+ * admins can still open everything. Turns off by itself once PESI_ENV=production.
+ */
+export const paidContentLocked = isProductionBuild && pesiMode !== 'production';
 
 const BASE = (
   process.env.PESI_BASE_URL ?? (pesiMode === 'production' ? 'https://pesipaygw.slafrica.net' : 'https://sit-pesipaygw.slafrica.net')
@@ -134,7 +142,9 @@ export function callbackUrl(): string {
 }
 
 export function isCallbackSecret(candidate: string): boolean {
-  if (!CALLBACK_SECRET && pesiMode === 'simulate' && demoMode) return candidate === 'unset';
+  // Without a secret the callback only works on a developer's laptop. A live
+  // demo uses the Simulate buttons, never this open URL.
+  if (!CALLBACK_SECRET && pesiMode === 'simulate' && demoMode && !isProductionBuild) return candidate === 'unset';
   const a = Buffer.from(candidate);
   const b = Buffer.from(CALLBACK_SECRET);
   return CALLBACK_SECRET.length >= 24 && a.length === b.length && timingSafeEqual(a, b);

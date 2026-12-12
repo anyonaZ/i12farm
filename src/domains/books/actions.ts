@@ -7,6 +7,7 @@ import { dbMessage, withUser } from '@/lib/db';
 import { toInternational } from '@/lib/phone';
 import { deleteBookFile } from '@/lib/book-files';
 import { requestBookPayment, simulateBookPayment } from '@/domains/orders/payments';
+import { paidContentLocked } from '@/lib/pesi';
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; detail?: string };
 const UUID_RE = /^[0-9a-f-]{36}$/;
@@ -17,6 +18,13 @@ export async function getBook(bookId: string): Promise<Result<{ id: string; amou
   if (!viewer) return { ok: false, error: 'signedOut' };
   if (!UUID_RE.test(bookId)) return { ok: false, error: 'notFound' };
   try {
+    if (paidContentLocked && !viewer.roles.includes('admin')) {
+      const [book] = await withUser(
+        viewer.id,
+        (tx) => tx<{ price_kes: number }[]>`select price_kes from public.books where id = ${bookId}`,
+      );
+      if (book && book.price_kes > 0) return { ok: false, error: 'demoPaid' };
+    }
     const row = await withUser(viewer.id, async (tx) => {
       const [r] = await tx<{ id: string; amount_kes: number; status: string }[]>`
         select id, amount_kes, status from public.request_book(${bookId})`;

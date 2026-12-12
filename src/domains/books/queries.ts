@@ -124,6 +124,7 @@ export async function bookAccess(
   preview_pages: number;
   status: string;
   title: string;
+  price_kes: number;
   owned: boolean;
   admin: boolean;
 } | null> {
@@ -137,11 +138,12 @@ export async function bookAccess(
         preview_pages: number;
         status: string;
         title: string;
+        price_kes: number;
         owned: boolean;
         admin: boolean;
       }[]
     >`
-    select b.file_path, b.cover_path, b.preview_pages, b.status, b.title, public.owns_book(b.id) as owned,
+    select b.file_path, b.cover_path, b.preview_pages, b.status, b.title, b.price_kes, public.owns_book(b.id) as owned,
            public.has_role('admin') as admin
     from public.books b where b.id = ${id}`,
   );

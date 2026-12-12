@@ -6,6 +6,7 @@ import { recordEvent } from '@/lib/analytics/server';
 import { dbMessage, withUser } from '@/lib/db';
 import { toInternational } from '@/lib/phone';
 import { requestPromotionPayment, simulatePromotionPayment } from '@/domains/orders/payments';
+import { paidContentLocked } from '@/lib/pesi';
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; detail?: string };
 
@@ -21,6 +22,9 @@ export async function retryFeaturedPayment(promotionId: string, phone: string): 
 export async function simulateFeatured(promotionId: string, outcome: 'success' | 'cancel'): Promise<Result<{ state: string }>> {
   const viewer = await getViewer();
   if (!viewer) return { ok: false, error: 'signedOut' };
+  // On the live demo a simulated payment would put a real Sponsored spot in
+  // front of every visitor for free. Admins can still try the flow.
+  if (paidContentLocked && outcome === 'success' && !viewer.roles.includes('admin')) return { ok: false, error: 'demoPaid' };
   const state = await simulatePromotionPayment(viewer.id, promotionId, outcome);
   revalidatePath('/my-farm');
   revalidatePath('/');

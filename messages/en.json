@@ -629,7 +629,8 @@
       "phone": "Use a Safaricom number, like 0712 345 678.",
       "failed": "Not started: {detail}",
       "notPayable": "This plan can no longer be paid. Choose again.",
-      "mpesa": "M-Pesa didn't accept the request: {detail}"
+      "mpesa": "M-Pesa didn't accept the request: {detail}",
+      "demoPaid": "Ads go live once real M-Pesa payments start on i12farm."
     },
     "back": "Back"
   },
@@ -1139,8 +1140,10 @@
       "notFound": "This book is not on sale.",
       "notYours": "This purchase is not yours.",
       "notPayable": "This purchase can no longer be paid. Reload the page and try again.",
-      "db": "Something went wrong. Try again."
-    }
+      "db": "Something went wrong. Try again.",
+      "demoPaid": "Paid ebooks open when real M-Pesa payments start. Read the free preview for now."
+    },
+    "demoLocked": "Paid ebooks open when real M-Pesa payments start on i12farm. Until then, read the free preview."
   },
   "adminHome": {
     "rankingTitle": "Farm list and search ranking",
