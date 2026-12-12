@@ -12,6 +12,8 @@ import {
   type PesiResult,
 } from '@/lib/pesi';
 import type { Viewer } from '@/lib/auth/viewer';
+import { siteUrl } from '@/lib/env';
+import { sendMail } from '@/lib/mail';
 
 // Money out through Pesi, in batches an admin approves (decision of 10 Nov 2026):
 //   1. prepare: pick what is due (farmer payouts, buyer refunds); each
@@ -36,6 +38,8 @@ export interface PayoutAccount extends PayoutAccountInput {
   bank_name: string | null;
   registered_name: string | null;
   checked_at: string | null;
+  /** Payouts wait until then because the number changed (null when not held). */
+  hold_until: string | null;
 }
 
 function lookup(a: PayoutAccountInput): { type: AccountType; number: string; bankCode?: string } {
@@ -66,7 +70,8 @@ export async function getPayoutAccount(viewer: Viewer, farmId: string): Promise<
     viewer.id,
     (tx) => tx<PayoutAccount[]>`
     select a.channel, a.mobile, a.bank_code, b.name as bank_name, a.account_number, a.business_number,
-           a.registered_name, a.checked_at::text as checked_at
+           a.registered_name, a.checked_at::text as checked_at,
+           case when a.hold_until > now() then a.hold_until::text end as hold_until
     from public.farm_payout_accounts a left join public.pesi_banks b on b.code = a.bank_code
     where a.farm_id = ${farmId}`,
   );
@@ -78,7 +83,11 @@ export async function listBanks(): Promise<{ code: string; name: string }[]> {
 }
 
 /** Checks the receiver with Pesi ("Hakikisha"), then saves where the farm wants its money. */
-export async function savePayoutAccount(viewer: Viewer, farmId: string, input: PayoutAccountInput): Promise<{ registeredName: string }> {
+export async function savePayoutAccount(
+  viewer: Viewer,
+  farmId: string,
+  input: PayoutAccountInput,
+): Promise<{ registeredName: string; holdUntil: string | null }> {
   const clean: PayoutAccountInput = {
     channel: input.channel,
     mobile: input.channel === 'M' ? toKePhone(input.mobile) : null,
@@ -94,9 +103,55 @@ export async function savePayoutAccount(viewer: Viewer, farmId: string, input: P
   if (clean.channel === 'PAYBILL' && !clean.account_number) throw new Error('account');
   const check = lookup(clean);
   const registeredName = await validateReceiver(check.type, check.number, check.bankCode);
-  await getSql()`select public.set_farm_payout_account(${viewer.id}, ${farmId}, ${clean.channel}, ${clean.mobile},
-                   ${clean.bank_code}, ${clean.account_number}, ${clean.business_number}, ${registeredName})`;
-  return { registeredName };
+  const [saved] = await getSql()<{ hold_until: string | null; changed_now: boolean }[]>`
+    select a.hold_until::text as hold_until,
+           coalesce((a.previous ->> 'changed_at')::timestamptz > now() - interval '1 minute', false) as changed_now
+    from public.set_farm_payout_account(${viewer.id}, ${farmId}, ${clean.channel}, ${clean.mobile},
+                   ${clean.bank_code}, ${clean.account_number}, ${clean.business_number}, ${registeredName}) a`;
+  if (saved?.changed_now) await emailPayoutChange(viewer, farmId, registeredName, saved.hold_until).catch(() => undefined);
+  return { registeredName, holdUntil: saved?.changed_now ? saved.hold_until : null };
+}
+
+/**
+ * Email the farm's owner and managing agent (not whoever made the change) so a
+ * change they didn't make is spotted during the hold. Push goes from the database.
+ */
+async function emailPayoutChange(actor: Viewer, farmId: string, registeredName: string, holdUntil: string | null) {
+  const people = await getSql()<{ email: string; locale: string | null; farm: string }[]>`
+    select u.email, p.preferred_language as locale, f.name as farm
+    from public.farms f
+    cross join lateral unnest(array[f.owner_id, f.managed_by]) as who(id)
+    join auth.users u on u.id = who.id
+    left join public.profiles p on p.id = who.id
+    where f.id = ${farmId} and who.id is not null and who.id <> ${actor.id} and u.email is not null`;
+  const until = holdUntil
+    ? new Date(holdUntil).toLocaleString('en-KE', {
+        timeZone: 'Africa/Nairobi',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+  const link = `${siteUrl}/my-farm/${farmId}/payouts`;
+  for (const p of people) {
+    const sw = p.locale === 'sw';
+    await sendMail({
+      to: p.email,
+      subject: sw ? `Namba ya malipo ya ${p.farm} imebadilishwa` : `The payout number for ${p.farm} was changed`,
+      text: sw
+        ? `${actor.fullName || 'Mtu'} amebadilisha mahali pesa za ${p.farm} zinapotumwa. Mwenye namba mpya: ${registeredName}.
+
+Malipo yamesimamishwa hadi ${until} ili uweze kuangalia. Kama hukujua kuhusu mabadiliko haya, wasiliana na i12farm mara moja.
+
+${link}`
+        : `${actor.fullName || 'Someone'} changed where ${p.farm}'s money is sent. The new number belongs to: ${registeredName}.
+
+Payouts are on hold until ${until} so you can check. If you didn't expect this change, contact i12farm straight away.
+
+${link}`,
+    });
+  }
 }
 
 export interface FarmPayout {
@@ -141,15 +196,19 @@ export interface Candidate {
   business_number: string | null;
   registered_name: string | null;
   checked_at: string | null;
+  /** Payout number changed recently: payouts wait until then (null when not held). */
+  hold_until: string | null;
 }
 
 export async function payoutCandidates(admin: Viewer): Promise<Candidate[]> {
   return withUser(
     admin.id,
     (tx) => tx<Candidate[]>`
-    select kind, farm_id, order_id, order_number, name, due_kes::float8 as due_kes, channel, mobile, bank_code, bank_name,
-           account_number, business_number, registered_name, checked_at::text as checked_at
-    from public.admin_payout_candidates()`,
+    select c.kind, c.farm_id, c.order_id, c.order_number, c.name, c.due_kes::float8 as due_kes, c.channel, c.mobile, c.bank_code,
+           c.bank_name, c.account_number, c.business_number, c.registered_name, c.checked_at::text as checked_at,
+           case when c.kind = 'payout' and a.hold_until > now() then a.hold_until::text end as hold_until
+    from public.admin_payout_candidates() c
+    left join public.farm_payout_accounts a on a.farm_id = c.farm_id`,
   );
 }
 
@@ -194,6 +253,10 @@ export async function prepareBatch(
     const label = c.kind === 'refund' ? `#${c.order_number}` : c.name;
     if (!c.channel) {
       skipped.push({ name: label, reason: 'no payout details' });
+      continue;
+    }
+    if (c.hold_until) {
+      skipped.push({ name: label, reason: 'payout number changed recently, on hold' });
       continue;
     }
     const amount = Math.min(pick.amount && pick.amount > 0 ? pick.amount : c.due_kes, c.due_kes);
@@ -283,6 +346,11 @@ export async function approveAndSend(admin: Viewer, batchId: string): Promise<{ 
     }
   }
   return { sent, refused };
+}
+
+/** Lift a payout hold early, after confirming the new number with the farmer. */
+export async function releaseHold(admin: Viewer, farmId: string) {
+  await withUser(admin.id, (tx) => tx`select public.admin_release_payout_hold(${farmId})`);
 }
 
 export async function removeLine(admin: Viewer, lineId: string) {

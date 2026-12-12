@@ -59,6 +59,19 @@ export default async function FarmPayoutsPage({ params }: { params: Promise<{ fa
         ) : (
           <p className="rounded-xl bg-amber/15 px-3 py-2.5 text-sm font-semibold">{t('payouts.notSet')}</p>
         )}
+        {account?.hold_until ? (
+          <p role="status" className="rounded-xl bg-amber/15 px-3 py-2.5 text-sm font-semibold">
+            {t('payouts.onHold', {
+              until: format.dateTime(new Date(account.hold_until), {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'Africa/Nairobi',
+              }),
+            })}
+          </p>
+        ) : null}
       </section>
 
       <section className="card gap-3">
@@ -67,6 +80,7 @@ export default async function FarmPayoutsPage({ params }: { params: Promise<{ fa
           current={account}
           banks={banks}
           defaultMobile={(viewer.contactPhone ?? (viewer.phone ? '+' + viewer.phone : '')).replace(/^\+254/, '0')}
+          needsPassword={viewer.hasPassword}
         />
       </section>
 

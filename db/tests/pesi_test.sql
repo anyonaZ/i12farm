@@ -31,6 +31,8 @@ exception when insufficient_privilege then
 end $$;
 select channel, mobile from public.set_farm_payout_account(:'farmer', :'farm1', 'M', '0712 345 678', null, null, null, 'JANE WANJIKU DOE');
 select public.set_farm_payout_account(:'farmer', :'farm1', 'B', null, '68', '0123456789', null, 'LAKEVIEW DAIRY');
+-- Changing the number puts payouts on hold (payout_safeguards_test.sql); these tests pay out at once.
+update public.farm_payout_accounts set hold_until = null where farm_id = :'farm1';
 do $$ begin
   if (select count(*) from public.farm_payout_account_history where farm_id = '10000000-0000-4000-8000-000000000001') < 2 then
     raise exception 'FAIL: payout account changes not kept';

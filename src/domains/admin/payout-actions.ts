@@ -8,12 +8,14 @@ import {
   cancelBatch,
   checkBatch,
   prepareBatch,
+  releaseHold,
   removeLine,
   savePayoutAccount,
   type PayoutAccountInput,
   type Skipped,
 } from './disbursements';
 import { kickPush } from '@/lib/push';
+import { checkPassword } from '@/lib/auth/accounts';
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -94,12 +96,34 @@ export async function checkBatchAction(batchId: string): Promise<Result<{ checke
 }
 
 /** Farm managers: save where the farm's money goes (the name is checked with Pesi first). */
-export async function savePayoutAccountAction(farmId: string, input: PayoutAccountInput): Promise<Result<{ registeredName: string }>> {
+/** Admin: lift a payout hold after calling the farmer to confirm the new number. */
+export async function releaseHoldAction(farmId: string): Promise<Result> {
+  const viewer = await admin();
+  if (!viewer) return { ok: false, error: 'Admins only' };
+  if (!/^[0-9a-f-]{36}$/.test(farmId)) return { ok: false, error: 'invalid' };
+  try {
+    await releaseHold(viewer, farmId);
+    revalidatePath('/admin/payouts');
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
+export async function savePayoutAccountAction(
+  farmId: string,
+  input: PayoutAccountInput,
+  password: string,
+): Promise<Result<{ registeredName: string; holdUntil: string | null }>> {
   const viewer = await getViewer();
   if (!viewer) return { ok: false, error: 'signedOut' };
   if (!/^[0-9a-f-]{36}$/.test(farmId) || !['M', 'B', 'PAYBILL', 'TILL'].includes(input.channel)) return { ok: false, error: 'invalid' };
+  // Where money goes is the most sensitive thing on a farm: re-check who is at
+  // the phone (a borrowed or stolen phone with a live session is not enough).
+  if (viewer.hasPassword && !(await checkPassword(viewer.id, password))) return { ok: false, error: 'password' };
   try {
     const data = await savePayoutAccount(viewer, farmId, input);
+    kickPush();
     revalidatePath(`/my-farm/${farmId}`);
     revalidatePath('/my-farm');
     return { ok: true, data };
