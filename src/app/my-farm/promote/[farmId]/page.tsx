@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Icon } from '@/components/Icon';
-import { AD_PLACEMENTS, getAdSettings, listFarmAds, type AdPlacement } from '@/domains/promotions/queries';
-import { listCounties } from '@/domains/reference/queries';
+import { AD_PLACEMENTS, adStats, getAdSettings, listFarmAds, type AdPlacement } from '@/domains/promotions/queries';
+import { listPilotCounties } from '@/domains/reference/queries';
 import { requireViewer } from '@/lib/auth/viewer';
 import { withUser } from '@/lib/db';
 import { pesiMode } from '@/lib/pesi';
@@ -41,11 +41,11 @@ export default async function PromotePage({ params }: { params: Promise<{ farmId
   );
   if (!farm?.mine) notFound();
 
-  const [t, settings, ads, counties, products, starts] = await Promise.all([
+  const [t, settings, ads, counties, products, starts, stats] = await Promise.all([
     getTranslations('ads'),
     getAdSettings(),
     listFarmAds(viewer, farm.id),
-    listCounties(),
+    listPilotCounties(),
     withUser(
       viewer.id,
       (tx) => tx<{ id: string; title: string; name_en: string | null; name_sw: string | null }[]>`
@@ -60,6 +60,7 @@ export default async function PromotePage({ params }: { params: Promise<{ farmId
       select x.placement, public.ad_slot_start(x.placement, ${farm.county_code}::smallint, now())::text as at
       from unnest(${AD_PLACEMENTS}::text[]) as x(placement)`,
     ),
+    adStats(viewer, farmId),
   ]);
   const now = Date.now();
   const nextStarts = Object.fromEntries(starts.map((s) => [s.placement, new Date(s.at).getTime() > now + 60_000 ? s.at : null]));
@@ -90,6 +91,7 @@ export default async function PromotePage({ params }: { params: Promise<{ farmId
           <AdList
             farmId={farm.id}
             ads={ads}
+            stats={stats}
             defaultPhone={displayPhone(farm.phone ?? viewer.contactPhone ?? (viewer.phone ? '+' + viewer.phone : ''))}
             simulate={pesiMode === 'simulate'}
           />

@@ -138,3 +138,55 @@ export async function adminListAds(viewer: Viewer): Promise<AdminAd[]> {
     limit 200`,
   );
 }
+
+export interface SpotlightVet {
+  ad_id: string;
+  farm_id: string;
+  slug: string;
+  name: string;
+  place_name: string | null;
+  county_name: string;
+  headline: string | null;
+  cover_path: string | null;
+  verified: boolean;
+}
+
+/** Paid vet spotlight for a county (empty without a county). */
+export async function vetSpotlight(county: number | null): Promise<SpotlightVet[]> {
+  if (!county) return [];
+  return withUser(null, (tx) => tx<SpotlightVet[]>`select * from public.vet_spotlight(${county}::smallint)`).catch(() => []);
+}
+
+export interface PricesBannerAd {
+  ad_id: string;
+  farm_id: string;
+  slug: string;
+  name: string;
+  headline: string;
+  cover_path: string | null;
+  verified: boolean;
+}
+
+/** The paid banner for the Prices page of a county, if one is running. */
+export async function pricesBanner(county: number | null): Promise<PricesBannerAd | null> {
+  if (!county) return null;
+  const [row] = await withUser(null, (tx) => tx<PricesBannerAd[]>`select * from public.prices_banner(${county}::smallint)`).catch(
+    () => [] as PricesBannerAd[],
+  );
+  return row ?? null;
+}
+
+export interface AdStats {
+  ad_id: string;
+  seen: number;
+  taps: number;
+  farm_views: number;
+  contacts: number;
+  orders: number;
+}
+
+/** What each ad that has run brought in, during its paid days. */
+export async function adStats(viewer: Viewer, farmId: string): Promise<Record<string, AdStats>> {
+  const rows = await withUser(viewer.id, (tx) => tx<AdStats[]>`select * from public.ad_stats(${farmId})`);
+  return Object.fromEntries(rows.map((r) => [r.ad_id, r]));
+}

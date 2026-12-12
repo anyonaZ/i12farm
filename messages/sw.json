@@ -1240,7 +1240,15 @@
     "paid": "Umelipa. Tangazo lako linaanza {date}.",
     "back": "Rudi",
     "cta": "Tangaza shamba hili",
-    "running": "{n, plural, one {Tangazo 1 linaendelea} other {Matangazo # yanaendelea}}"
+    "running": "{n, plural, one {Tangazo 1 linaendelea} other {Matangazo # yanaendelea}}",
+    "stats": {
+      "seen": "{n, plural, one {Mtu 1 aliliona} other {Watu # waliliona}}",
+      "taps": "{n, plural, one {Mguso 1} other {Miguso #}}",
+      "views": "{n, plural, one {Ziara 1 ya ukurasa wa shamba} other {Ziara # za ukurasa wa shamba}}",
+      "contacts": "{n, plural, one {Simu au WhatsApp 1} other {Simu au WhatsApp #}}",
+      "orders": "{n, plural, one {Oda 1 iliyolipwa} other {Oda # zilizolipwa}}",
+      "title": "Lilipokuwa likiendelea"
+    }
   },
   "adminAds": {
     "tab": "Matangazo",

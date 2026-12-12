@@ -87,6 +87,7 @@ export default async function MarketPage({ searchParams }: Search) {
     rating: i.rating,
     reviews: i.review_count,
     mine: i.mine,
+    adId: i.ad_id,
   });
 
   const params = { q, county: county ? String(county.code) : '', cat: group?.slug ?? '', type: type ?? '', verified: verified ? '1' : '', sort: sort === 'recommended' ? '' : sort, near: sort === 'nearest' && near ? sp.near! : '' };

@@ -35,6 +35,8 @@ export interface MarketItem {
   county_median: number | null;
   distance_km: number | null;
   mine: boolean;
+  /** The running ad behind a Sponsored slot (for counting views and taps). */
+  ad_id: string | null;
 }
 
 export interface MarketFilters {

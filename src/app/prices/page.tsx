@@ -9,6 +9,8 @@ import { priceIndex, unmetDemand, type PriceSeries } from '@/domains/insights/qu
 import { listFarmCategories, listPilotCounties, listProducts } from '@/domains/reference/queries';
 import { kes } from '@/lib/format';
 import type { Locale } from '@/i18n/config';
+import { PricesBanner } from '@/components/ads/PricesBanner';
+import { pricesBanner } from '@/domains/promotions/queries';
 
 export const generateMetadata = titled('prices', {
   description: 'Weekly median farm prices by county in Kenya: milk, eggs, chicken, fish, vegetables and more, from farms on i12farm.',
@@ -22,7 +24,11 @@ export default async function PricesPage({ searchParams }: Search) {
   const locale = (await getLocale()) as Locale;
   const [counties, products, categories] = await Promise.all([listPilotCounties(), listProducts(locale), listFarmCategories(locale)]);
   const county = counties?.find((c) => String(c.code) === sp.county) ?? null;
-  const [series, wanted] = await Promise.all([priceIndex(county?.code ?? null, 12), unmetDemand(county?.code ?? null)]);
+  const [series, wanted, banner] = await Promise.all([
+    priceIndex(county?.code ?? null, 12),
+    unmetDemand(county?.code ?? null),
+    pricesBanner(county?.code ?? null),
+  ]);
 
   const product = (slug: string) => products.find((p) => p.slug === slug);
   const unitName = (u: string) => (t.has(`units.${u}`) ? t(`units.${u}` as never) : u);
@@ -68,6 +74,8 @@ export default async function PricesPage({ searchParams }: Search) {
           </Chip>
         ))}
       </nav>
+
+      <PricesBanner ad={banner} />
 
       {selected ? (
         <section className="card gap-4 p-4 lg:p-6" aria-labelledby="price-detail">

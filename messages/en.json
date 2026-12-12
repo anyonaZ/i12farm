@@ -1240,7 +1240,15 @@
     "paid": "Paid. Your ad runs from {date}.",
     "back": "Back",
     "cta": "Advertise this farm",
-    "running": "{n, plural, one {1 ad running} other {# ads running}}"
+    "running": "{n, plural, one {1 ad running} other {# ads running}}",
+    "stats": {
+      "seen": "{n, plural, one {1 person saw it} other {# people saw it}}",
+      "taps": "{n, plural, one {1 tap} other {# taps}}",
+      "views": "{n, plural, one {1 farm page visit} other {# farm page visits}}",
+      "contacts": "{n, plural, one {1 call or WhatsApp} other {# calls or WhatsApp}}",
+      "orders": "{n, plural, one {1 paid order} other {# paid orders}}",
+      "title": "While it ran"
+    }
   },
   "adminAds": {
     "tab": "Ads",
