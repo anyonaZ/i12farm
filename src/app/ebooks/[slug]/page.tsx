@@ -8,7 +8,7 @@ import { getBookBySlug, waitingPurchase } from '@/domains/books/queries';
 import { listCategoryGroups } from '@/domains/reference/queries';
 import { getViewer } from '@/lib/auth/viewer';
 import { kes } from '@/lib/format';
-import { pesiMode } from '@/lib/pesi';
+import { paidContentLocked, pesiMode } from '@/lib/pesi';
 import { displayPhone } from '@/lib/phone';
 import type { Locale } from '@/i18n/config';
 import { BuyBook } from './BuyBook';
@@ -36,6 +36,8 @@ export default async function BookPage({ params }: Params) {
     listCategoryGroups(locale).then((g) => g ?? []),
     viewer && !book.owned && book.price_kes > 0 ? waitingPurchase(viewer, book.id) : Promise.resolve(null),
   ]);
+  // Demo or test payments: paid books can't be bought or opened in full yet.
+  const locked = paidContentLocked && book.price_kes > 0 && !viewer?.roles.includes('admin');
   const shelf = groups.find((g) => g.slug === book.shelf)?.name;
   const facts = [shelf, book.pages ? t('pages', { n: book.pages }) : null, book.language === 'sw' ? t('langSw') : t('langEn')].filter(
     Boolean,
@@ -60,9 +62,13 @@ export default async function BookPage({ params }: Params) {
           {book.status !== 'published' ? (
             <p className="w-fit rounded-full bg-amber/20 px-3 py-1 text-xs font-bold">{t(`status.${book.status}`)}</p>
           ) : null}
-          <p className="text-xl font-extrabold">{book.owned ? t('owned') : book.price_kes === 0 ? t('free') : kes(book.price_kes)}</p>
+          <p className="text-xl font-extrabold">
+            {book.owned && !locked ? t('owned') : book.price_kes === 0 ? t('free') : kes(book.price_kes)}
+          </p>
 
-          {book.owned ? (
+          {locked ? (
+            <p className="rounded-2xl bg-amber/15 px-4 py-3 text-sm font-semibold">{t('demoLocked')}</p>
+          ) : book.owned ? (
             <Link href={`/ebooks/${book.slug}/read`} className="btn-primary min-h-12">
               <Icon name="book" size={18} />
               {t('read')}
@@ -81,7 +87,7 @@ export default async function BookPage({ params }: Params) {
               {t('signInToGet')}
             </Link>
           )}
-          {!book.owned && book.preview_pages > 0 ? (
+          {(!book.owned || locked) && book.preview_pages > 0 ? (
             <Link href={`/ebooks/${book.slug}/read?preview=1`} className="btn-secondary min-h-11">
               {t('preview', { n: book.preview_pages })}
             </Link>

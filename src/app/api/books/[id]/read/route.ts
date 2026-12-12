@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { bookAccess } from '@/domains/books/queries';
 import { getViewer } from '@/lib/auth/viewer';
 import { readBookFile, stampedCopy } from '@/lib/book-files';
+import { paidContentLocked } from '@/lib/pesi';
 import { allow } from '@/lib/rate-limit';
 
 // The whole book, for someone who owns it (or an admin checking it). Every
@@ -14,6 +15,14 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const book = await bookAccess(viewer, (await params).id);
   if (!book || !(book.owned || book.admin)) {
     return NextResponse.json({ error: 'not yours' }, { status: 403, headers: { 'cache-control': 'no-store' } });
+  }
+  // Payments on this site are simulated or test-only, so a paid book "bought"
+  // here was never paid for: the reader falls back to the free preview.
+  if (paidContentLocked && book.price_kes > 0 && !book.admin) {
+    return NextResponse.json(
+      { error: 'paid books open when real payments start' },
+      { status: 403, headers: { 'cache-control': 'no-store' } },
+    );
   }
   if (!book.file_path) return NextResponse.json({ error: 'file missing' }, { status: 404, headers: { 'cache-control': 'no-store' } });
   if (!allow(`book-read:${viewer.id}`, 30, 600_000)) {

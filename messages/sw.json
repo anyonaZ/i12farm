@@ -629,7 +629,8 @@
       "phone": "Tumia nambari ya Safaricom, kama 0712 345 678.",
       "failed": "Haikuanza: {detail}",
       "notPayable": "Mpango huu hauwezi kulipiwa tena. Chagua upya.",
-      "mpesa": "M-Pesa haikukubali ombi: {detail}"
+      "mpesa": "M-Pesa haikukubali ombi: {detail}",
+      "demoPaid": "Matangazo yataanza malipo halisi ya M-Pesa yakianza kwenye i12farm."
     },
     "back": "Rudi"
   },
@@ -1139,8 +1140,10 @@
       "notFound": "Kitabu hiki hakiuzwi.",
       "notYours": "Ununuzi huu si wako.",
       "notPayable": "Ununuzi huu hauwezi kulipwa tena. Pakia ukurasa upya ujaribu tena.",
-      "db": "Kuna hitilafu. Jaribu tena."
-    }
+      "db": "Kuna hitilafu. Jaribu tena.",
+      "demoPaid": "Vitabu vya kulipia vitafunguka malipo halisi ya M-Pesa yakianza. Kwa sasa soma sehemu ya bure."
+    },
+    "demoLocked": "Vitabu vya kulipia vitafunguka malipo halisi ya M-Pesa yakianza kwenye i12farm. Kwa sasa, soma sehemu ya bure."
   },
   "adminHome": {
     "rankingTitle": "Mpangilio wa orodha ya mashamba na utafutaji",

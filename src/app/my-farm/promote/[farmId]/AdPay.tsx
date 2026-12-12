@@ -124,7 +124,8 @@ export function AdPay({
               className={`${outcome === 'success' ? 'btn-primary' : 'btn-secondary'} min-h-11 text-sm`}
               onClick={() =>
                 start(async () => {
-                  await simulateFeatured(promotionId, outcome);
+                  const r = await simulateFeatured(promotionId, outcome);
+                  if (!r.ok) setError(t.has(`errors.${r.error}`) ? t(`errors.${r.error}`, { detail: '' }) : r.error);
                   const response = await fetch(`/api/promotions/${promotionId}`, { cache: 'no-store' });
                   if (response.ok) setState((await response.json()) as PromotionState);
                   router.refresh();
