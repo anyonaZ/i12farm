@@ -1,4 +1,5 @@
 import 'server-only';
+import { clientAddress } from '@/lib/client-ip';
 import { createHash, randomBytes } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
@@ -27,8 +28,7 @@ const secureCookies = siteUrl.startsWith('https://');
 
 export async function requestInfo(): Promise<{ ip: string | null; userAgent: string | null }> {
   const h = await headers();
-  const forwarded = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || null;
-  const ip = forwarded && /^[0-9a-f.:]+$/i.test(forwarded) ? forwarded : null;
+  const ip = clientAddress(h);
   return { ip, userAgent: h.get('user-agent')?.slice(0, 300) ?? null };
 }
 

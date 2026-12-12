@@ -1,4 +1,5 @@
 import 'server-only';
+import { clientAddress } from '@/lib/client-ip';
 
 // Small in-memory limiter: N hits per window per key. Good enough on one
 // server (the recommended VM); on serverless hosts each instance counts on
@@ -23,6 +24,7 @@ export function allow(key: string, limit: number, windowMs: number): boolean {
   return true;
 }
 
+/** The visitor's address for limits (see src/lib/client-ip.ts for why not the first X-Forwarded-For entry). */
 export function clientIp(headers: Headers): string {
-  return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown';
+  return clientAddress(headers) ?? 'unknown';
 }

@@ -605,7 +605,12 @@
     "confirmAdmin": "Give {name} full admin powers? They will see everyone’s details and can move money.",
     "confirmSuspend": "Suspend {name}? They are signed out and can’t sign in until you reactivate them.",
     "confirmVerify": "Mark {farm} as verified? Buyers will see a Verified badge on it.",
-    "confirmUnverify": "Remove the Verified badge from {farm}?"
+    "confirmUnverify": "Remove the Verified badge from {farm}?",
+    "networkTitle": "Visitor address check",
+    "networkSeen": "Your address as i12farm sees it: {ip}",
+    "networkUnknown": "unknown",
+    "networkChain": "Address chain from the proxy: {chain}",
+    "networkHint": "This should match your real public address (search \"what is my IP\" on this device). If it doesn't, limits on sign-ups and taps can be dodged: change TRUSTED_PROXY_HOPS ({hops} now) in the hosting settings."
   },
   "featured": {
     "badge": "Sponsored",
