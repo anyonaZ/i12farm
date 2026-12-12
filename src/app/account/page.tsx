@@ -46,6 +46,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const viewer = await requireViewer('/account');
   const t = await getTranslations('account');
   const tn = await getTranslations('notify');
+  const tw = await getTranslations('twoStep');
   const [prefsRow] = await withUser(
     viewer.id,
     (tx) => tx<{ push_prefs: { orders: boolean; messages: boolean; vets: boolean; payouts: boolean } }[]>`
@@ -110,6 +111,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           emailVerified={viewer.emailVerified}
           hasPassword={viewer.hasPassword}
         />
+      </section>
+
+      <section className="card gap-3" id="two-step">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">{tw('accountCard')}</h2>
+          <Link href="/account/two-step" className="chip min-h-10">
+            {tw('accountLink')}
+          </Link>
+        </div>
+        <p className={viewer.twoStep ? 'font-semibold text-sprout-deep' : 'text-sm text-soil'}>
+          {viewer.twoStep ? tw('accountOn') : viewer.adminNeedsTwoStep ? tw('adminRequired') : tw('accountOff')}
+        </p>
       </section>
 
       {set !== 'password' ? (

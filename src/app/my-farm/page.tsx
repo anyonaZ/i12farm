@@ -113,7 +113,7 @@ export default async function MyFarmPage({ searchParams }: { searchParams: Promi
             {t('nav.partner')}
           </Link>
         ) : null}
-        {isAdmin ? (
+        {isAdmin || viewer.adminNeedsTwoStep ? (
           <Link
             href="/admin"
             className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 text-sm font-bold"

@@ -17,7 +17,7 @@ import {
   userForEmailLink,
 } from '@/lib/auth/accounts';
 import { passwordProblem } from '@/lib/auth/password';
-import { endSession, requestInfo, revokeOtherSessions, startSession } from '@/lib/auth/session';
+import { endSession, requestInfo, revokeOtherSessions, startSession, twoStepPath } from '@/lib/auth/session';
 import { getViewer } from '@/lib/auth/viewer';
 import { recordEvent } from '@/lib/analytics/server';
 import { dbMessage, getSql, withUser } from '@/lib/db';
@@ -54,7 +54,8 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   const result = await signInWithPassword(identifier, password, ip);
   if (!result.ok) return { error: result.error, values };
 
-  await startSession(result.userId, 'password');
+  const { needsCode } = await startSession(result.userId, 'password');
+  if (needsCode) redirect(twoStepPath(safeNext(form.get('next'))));
   await withUser(result.userId, (tx) =>
     recordEvent(tx, {
       name: 'auth.signed_in',

@@ -64,6 +64,11 @@ export async function setCommission(percent: number) {
 export async function issueSignInLink(userId: string): Promise<Result<{ link: string }>> {
   const viewer = await admin();
   if (!viewer) return { ok: false, error: 'Admins only' };
+  // A link signs in without the password; for an admin that would skip the
+  // safeguards on admin accounts. Admins recover with their recovery codes.
+  const [target] = await getSql()<{ admin: boolean }[]>`
+    select 'admin' = any (roles) as admin from public.profiles where id = ${userId}`;
+  if (target?.admin) return { ok: false, error: 'Sign-in links are not issued for admin accounts' };
   const link = await createSignInLink(userId, 'admin_link', viewer.id);
   await audit(viewer.id, userId, 'sign_in_link.issued');
   return { ok: true, data: { link } };

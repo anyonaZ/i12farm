@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getLocale } from 'next-intl/server';
 import { recordAttempt, userForGoogle } from '@/lib/auth/accounts';
 import { finishGoogle, OAUTH_COOKIE } from '@/lib/auth/google';
-import { requestInfo, startSession } from '@/lib/auth/session';
+import { requestInfo, startSession, twoStepPath } from '@/lib/auth/session';
 import { recordEvent } from '@/lib/analytics/server';
 import { withUser } from '@/lib/db';
 import { safeNextPath } from '@/lib/http';
@@ -40,7 +40,12 @@ export async function GET(request: NextRequest) {
   });
   if (!result.ok) return fail(result.error === 'suspended' ? 'suspended' : 'google');
 
-  await startSession(result.userId, 'google');
+  const { needsCode } = await startSession(result.userId, 'google');
+  if (needsCode) {
+    const wait = NextResponse.redirect(new URL(twoStepPath(safeNextPath(saved.next)), request.url));
+    wait.cookies.delete({ name: OAUTH_COOKIE, path: '/auth/google' });
+    return wait;
+  }
   await withUser(result.userId, (tx) =>
     recordEvent(tx, { name: 'auth.signed_in', userId: result.userId, properties: { provider: 'google' }, path: '/auth/google/callback' }),
   );

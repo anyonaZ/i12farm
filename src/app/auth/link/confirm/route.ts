@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { consumeSignInLink, recordAttempt } from '@/lib/auth/accounts';
-import { requestInfo, startSession } from '@/lib/auth/session';
+import { requestInfo, startSession, twoStepPath } from '@/lib/auth/session';
 import { recordEvent } from '@/lib/analytics/server';
 import { withUser } from '@/lib/db';
 import { safeNextPath, sameOrigin } from '@/lib/http';
@@ -19,10 +19,11 @@ export async function POST(request: NextRequest) {
   await recordAttempt({ identifier: 'link', method: 'link', success: result.ok, userId: result.ok ? result.userId : null, ip });
   if (!result.ok) return NextResponse.redirect(new URL('/sign-in?error=link', request.url), { status: 303 });
 
-  await startSession(result.userId, result.purpose);
+  const fallback = result.purpose === 'admin_link' ? '/account?set=password' : '/my-farm';
+  const { needsCode } = await startSession(result.userId, result.purpose);
+  if (needsCode) return NextResponse.redirect(new URL(twoStepPath(safeNextPath(nextParam, fallback)), request.url), { status: 303 });
   await withUser(result.userId, (tx) =>
     recordEvent(tx, { name: 'auth.signed_in', userId: result.userId, properties: { provider: result.purpose }, path: '/auth/link' }),
   );
-  const fallback = result.purpose === 'admin_link' ? '/account?set=password' : '/my-farm';
   return NextResponse.redirect(new URL(safeNextPath(nextParam, fallback), request.url), { status: 303 });
 }
