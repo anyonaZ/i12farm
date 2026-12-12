@@ -197,7 +197,8 @@
     "products": "{n, plural, one {Bidhaa 1} other {Bidhaa #}}",
     "waGreeting": "Habari {farmer}, nimepata {farm} kupitia i12farm.",
     "from": "na zaidi",
-    "showMap": "Onyesha kwenye ramani"
+    "showMap": "Onyesha kwenye ramani",
+    "productPhoto": "Picha ya {name}"
   },
   "wizard": {
     "pinTitle": "Weka shamba lako",
@@ -505,7 +506,10 @@
     "saveStock": "Hifadhi",
     "visibility": "Mahali kwenye ramani",
     "inbox": "Ujumbe",
-    "unread": "{n, plural, one {Ujumbe 1 mpya} other {Ujumbe # mipya}}"
+    "unread": "{n, plural, one {Ujumbe 1 mpya} other {Ujumbe # mipya}}",
+    "productPhotos": "Picha za bidhaa",
+    "addProductPhoto": "Ongeza picha ya {name}",
+    "productPhotoHint": "Hadi 3. Ya kwanza inaonekana Sokoni."
   },
   "admin": {
     "title": "Msimamizi",

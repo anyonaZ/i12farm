@@ -172,11 +172,38 @@ export default async function FarmPage({ params }: Params) {
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-bold">{t('farm.offers')}</h2>
             {farm.listings.map((l) => (
-              <div key={l.id} id={`l-${l.id}`} className="flex scroll-mt-24 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 target:border-sprout target:ring-2 target:ring-sprout/30">
+              <div
+                key={l.id}
+                id={`l-${l.id}`}
+                className="flex scroll-mt-24 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 target:border-sprout target:ring-2 target:ring-sprout/30"
+              >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-sprout-deep">
-                    <Icon name={CATEGORY_ICON[l.product?.category_slug ?? farm.categories[0]] ?? 'leaf'} size={22} />
-                  </span>
+                  {l.photos?.length ? (
+                    <a
+                      href={publicMediaUrl(l.photos[0].storage_path) ?? '#'}
+                      target="_blank"
+                      rel="noopener"
+                      className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-mint"
+                      aria-label={t('farm.productPhoto', { name: productName(l) })}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={publicMediaUrl(l.photos[0].storage_path) ?? ''}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                      {l.photos.length > 1 ? (
+                        <span className="absolute bottom-1 right-1 rounded-full bg-ink/75 px-1.5 text-[11px] font-bold text-white">
+                          +{l.photos.length - 1}
+                        </span>
+                      ) : null}
+                    </a>
+                  ) : (
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-sprout-deep">
+                      <Icon name={CATEGORY_ICON[l.product?.category_slug ?? farm.categories[0]] ?? 'leaf'} size={22} />
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <h3 className="font-bold">{productName(l)}</h3>
                     {l.quantity ? (
