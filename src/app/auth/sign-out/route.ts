@@ -10,5 +10,8 @@ export async function POST(request: NextRequest) {
   if (userId) {
     await withUser(userId, (tx) => recordEvent(tx, { name: 'auth.signed_out', userId, path: '/auth/sign-out' })).catch(() => undefined);
   }
-  return NextResponse.redirect(new URL('/', request.url), { status: 303 });
+  const response = NextResponse.redirect(new URL('/', request.url), { status: 303 });
+  // Shared phones: drop saved pages and ebooks (Cache Storage) with the session.
+  response.headers.set('Clear-Site-Data', '"cache"');
+  return response;
 }

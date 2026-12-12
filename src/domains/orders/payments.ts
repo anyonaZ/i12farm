@@ -94,12 +94,12 @@ export async function applyResult(r: PesiResult, raw: unknown, confirm: boolean)
     select public.record_payment_result(${result.partnerTransactionId}, ${resultCode(result)},
              ${result.description || result.statusCode}, ${receipt}, ${amount}, ${sql.json(raw as never)}) as verdict`;
   if (verdict === 'paid' || verdict === 'failed' || verdict === 'paid_after_cancel' || verdict === 'underpaid') {
-    const [p] = await sql<{ order_id: string | null; promotion_id: string | null }[]>`
-      select order_id, promotion_id from public.payments where checkout_request_id = ${result.partnerTransactionId}`;
+    const [p] = await sql<{ order_id: string | null; promotion_id: string | null; book_purchase_id: string | null }[]>`
+      select order_id, promotion_id, book_purchase_id from public.payments where checkout_request_id = ${result.partnerTransactionId}`;
     await sql`
       insert into public.events (name, anonymous_id, properties, path)
       values (${verdict === 'failed' ? 'payment.failed' : 'payment.succeeded'}, 'server',
-              ${sql.json({ order: p?.order_id ?? null, promotion: p?.promotion_id ?? null, result: verdict, code: result.statusCode })},
+              ${sql.json({ order: p?.order_id ?? null, promotion: p?.promotion_id ?? null, book: p?.book_purchase_id ?? null, result: verdict, code: result.statusCode })},
               '/api/pesi/callback')`;
   }
   return verdict;
@@ -193,6 +193,61 @@ export async function simulatePromotionPayment(userId: string, promotionId: stri
     select x.checkout_request_id
     from public.payments x join public.farm_promotions p on p.id = x.promotion_id
     where x.promotion_id = ${promotionId} and x.status = 'requested'
+    order by x.requested_at desc limit 1`,
+  );
+  return simulateFor(p?.checkout_request_id, outcome);
+}
+
+// ---------------------------------------------------------------------------
+// Ebooks: the reader pays i12farm, same flow, third target.
+// ---------------------------------------------------------------------------
+export async function requestBookPayment(
+  userId: string,
+  purchaseId: string,
+  phone: string,
+): Promise<{ ok: true; message: string } | { ok: false; error: PayError; detail?: string }> {
+  const [purchase] = await withUser(
+    userId,
+    (tx) => tx<{ id: string; status: string; amount_kes: number; book_id: string; recent: string | null }[]>`
+      select b.id, b.status, b.amount_kes, b.book_id,
+             (select x.checkout_request_id from public.payments x
+               where x.book_purchase_id = b.id and x.status = 'requested' and x.requested_at > now() - interval '90 seconds'
+               order by x.requested_at desc limit 1) as recent
+      from public.book_purchases b where b.id = ${purchaseId} and b.buyer_id = ${userId}`,
+  );
+  if (!purchase) return { ok: false, error: 'notYours' };
+  if (purchase.status !== 'awaiting_payment' || purchase.amount_kes <= 0) return { ok: false, error: 'notPayable' };
+  if (purchase.recent) return { ok: true, message: 'pending' };
+  const reference = newReference('P');
+  await getSql()`select public.record_book_payment_request(${purchase.id}, ${phone}, ${purchase.amount_kes},
+                   ${'pesi'}, ${reference}, ${userId})`;
+  let stk;
+  try {
+    stk = await stkPush({ phone, amount: purchase.amount_kes, partnerReference: reference });
+  } catch (error) {
+    await markNotSent(reference, (error as Error).message);
+    return { ok: false, error: 'mpesa', detail: (error as Error).message };
+  }
+  await withUser(userId, (tx) =>
+    recordEvent(tx, {
+      name: 'payment.requested',
+      userId,
+      properties: { book: purchase.book_id, purchase: purchase.id, amount: purchase.amount_kes, mode: pesiMode },
+      path: '/ebooks',
+    }),
+  );
+  return { ok: true, message: stk.message };
+}
+
+/** Simulate mode only: answer the prompt for an ebook payment. */
+export async function simulateBookPayment(userId: string, purchaseId: string, outcome: 'success' | 'cancel'): Promise<string> {
+  if (pesiMode !== 'simulate') return 'disabled';
+  const [p] = await withUser(
+    userId,
+    (tx) => tx<{ checkout_request_id: string }[]>`
+    select x.checkout_request_id
+    from public.payments x join public.book_purchases b on b.id = x.book_purchase_id
+    where x.book_purchase_id = ${purchaseId} and b.buyer_id = ${userId} and x.status = 'requested'
     order by x.requested_at desc limit 1`,
   );
   return simulateFor(p?.checkout_request_id, outcome);

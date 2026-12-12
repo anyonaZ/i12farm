@@ -2,17 +2,21 @@
  * - App shell + static assets: cache-first (they are content-hashed).
  * - Pages: network-first, falling back to the last cached copy, then /offline.
  * - Farm photos: cache-first with a small cap, so recently seen farms work offline.
+ * - Ebook reader pages: kept in their own cache so opened books still open
+ *   offline (the PDFs themselves are saved by the reader, see Reader.tsx).
  * - API and auth calls are never cached.
  * - Push notifications: shows them, and opens the right page when tapped.
  * Bump VERSION to force every phone to drop old caches.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `i12f-shell-${VERSION}`;
 const PAGES = `i12f-pages-${VERSION}`;
 const MEDIA = `i12f-media-${VERSION}`;
+const READER = `i12f-reader-${VERSION}`;
 const PRECACHE = ['/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/badge-96.png'];
 const MAX_PAGES = 30;
 const MAX_MEDIA = 80;
+const MAX_READER = 40;
 // Personal pages are never stored: field agents often share one phone.
 const PRIVATE = ['/my-farm', '/inbox', '/sign-in', '/account', '/orders', '/admin', '/checkout', '/vets', '/partner', '/auth'];
 
@@ -47,13 +51,13 @@ async function cacheFirst(request, cacheName, max) {
   return response;
 }
 
-async function networkFirstPage(request) {
+async function networkFirstPage(request, cacheName = PAGES, max = MAX_PAGES) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(PAGES);
+      const cache = await caches.open(cacheName);
       cache.put(request, response.clone());
-      trim(PAGES, MAX_PAGES);
+      trim(cacheName, max);
     }
     return response;
   } catch {
@@ -76,15 +80,38 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/vendor/')) {
     event.respondWith(cacheFirst(request, SHELL));
     return;
   }
 
   if (request.mode === 'navigate') {
     if (PRIVATE.some((p) => url.pathname.startsWith(p))) return;
+    if (/^\/ebooks\/[^/]+\/read$/.test(url.pathname)) {
+      event.respondWith(networkFirstPage(request, READER, MAX_READER));
+      return;
+    }
     event.respondWith(networkFirstPage(request));
   }
+});
+
+// The reader asks for its page to be kept (it is often opened by an in-app
+// link, which never reaches the fetch handler as a navigation).
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type !== 'keep-reader-page' || typeof data.url !== 'string') return;
+  const url = new URL(data.url, self.location.origin);
+  if (url.origin !== self.location.origin || !/^\/ebooks\/[^/]+\/read$/.test(url.pathname)) return;
+  event.waitUntil(
+    fetch(url.href, { credentials: 'same-origin' })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const cache = await caches.open(READER);
+        await cache.put(url.href, response);
+        await trim(READER, MAX_READER);
+      })
+      .catch(() => undefined),
+  );
 });
 
 // Push notifications from i12farm (see src/lib/push.ts). The payload is
