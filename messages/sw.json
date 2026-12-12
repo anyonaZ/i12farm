@@ -605,7 +605,12 @@
     "confirmAdmin": "Mpe {name} mamlaka kamili ya msimamizi? Ataona taarifa za kila mtu na anaweza kuhamisha pesa.",
     "confirmSuspend": "Msimamishe {name}? Atatolewa na hataweza kuingia hadi umrejeshe.",
     "confirmVerify": "Thibitisha {farm}? Wanunuzi wataona alama ya Limethibitishwa.",
-    "confirmUnverify": "Ondoa alama ya Limethibitishwa kwa {farm}?"
+    "confirmUnverify": "Ondoa alama ya Limethibitishwa kwa {farm}?",
+    "networkTitle": "Ukaguzi wa anwani ya mgeni",
+    "networkSeen": "Anwani yako kama i12farm inavyoiona: {ip}",
+    "networkUnknown": "haijulikani",
+    "networkChain": "Mfuatano wa anwani kutoka kwa proksi: {chain}",
+    "networkHint": "Hii inapaswa kulingana na anwani yako halisi ya umma (tafuta \"what is my IP\" kwenye kifaa hiki). Isipolingana, vikomo vya kujisajili na kubonyeza vinaweza kukwepwa: badilisha TRUSTED_PROXY_HOPS (sasa {hops}) kwenye mipangilio ya hosting."
   },
   "featured": {
     "badge": "Imedhaminiwa",

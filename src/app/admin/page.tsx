@@ -28,6 +28,8 @@ import { listCategoryGroups } from '@/domains/reference/queries';
 import type { Locale } from '@/i18n/config';
 import { getLocale } from 'next-intl/server';
 import { RankingForm } from './FarmRanking';
+import { headers } from 'next/headers';
+import { clientAddress, trustedProxyHops } from '@/lib/client-ip';
 import { InsightsView } from './Insights';
 import { ReportedFarms } from './ReportedFarms';
 import { VetRequestsView } from './VetRequests';
@@ -255,6 +257,7 @@ export default async function AdminPage({
           <section className="card gap-3">
             <UpkeepButton />
           </section>
+          <NetworkCheck t={t} />
           {ranking ? (
             <>
               <section className="card gap-3">
@@ -321,5 +324,20 @@ export default async function AdminPage({
         </>
       ) : null}
     </main>
+  );
+}
+
+/** Shows the address the app uses for limits, so a wrong TRUSTED_PROXY_HOPS is easy to spot. */
+async function NetworkCheck({ t }: { t: Awaited<ReturnType<typeof getTranslations<'admin'>>> }) {
+  const h = await headers();
+  const ip = clientAddress(h);
+  const chain = h.get('x-forwarded-for') ?? '';
+  return (
+    <section className="card gap-2">
+      <h2 className="font-display text-lg font-bold">{t('networkTitle')}</h2>
+      <p className="text-sm">{t('networkSeen', { ip: ip ?? t('networkUnknown') })}</p>
+      <p className="text-sm text-soil">{t('networkChain', { chain: chain || '-' })}</p>
+      <p className="text-sm text-soil">{t('networkHint', { hops: trustedProxyHops() })}</p>
+    </section>
   );
 }
