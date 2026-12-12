@@ -171,3 +171,90 @@ export function StockEditor({ listingId, quantity, label }: { listingId: string;
     </form>
   );
 }
+
+/** Up to 3 photos for one product, shown on the farm page and the Market card. */
+export function ListingPhotos({
+  listingId,
+  label,
+  photos,
+}: {
+  listingId: string;
+  label: string;
+  photos: { id: string; storage_path: string }[];
+}) {
+  const t = useTranslations('myFarmPlus');
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const max = 3;
+
+  async function add(files: FileList | null) {
+    if (!files?.length) return;
+    setBusy(true);
+    setError('');
+    for (const file of Array.from(files).slice(0, max - photos.length)) {
+      try {
+        const img = await compressImage(file);
+        const form = new FormData();
+        form.set('file', img.blob, img.blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg');
+        form.set('width', String(img.width));
+        form.set('height', String(img.height));
+        const response = await fetch(`/api/listings/${listingId}/photos`, { method: 'POST', body: form });
+        if (!response.ok) {
+          const body = (await response.json().catch(() => ({}))) as { error?: string };
+          setError(t('photoError', { reason: body.error ?? String(response.status) }));
+        } else {
+          track('listing.photo_added', { listing: listingId, bytes: img.blob.size });
+        }
+      } catch {
+        setError(t('photoError', { reason: 'unreadable image' }));
+      }
+    }
+    setBusy(false);
+    router.refresh();
+  }
+
+  async function remove(id: string) {
+    setBusy(true);
+    await fetch(`/api/listings/${listingId}/photos/${id}`, { method: 'DELETE' }).catch(() => undefined);
+    setBusy(false);
+    router.refresh();
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 pb-3">
+      <div className="flex items-center gap-2">
+        {photos.map((p) => (
+          <figure key={p.id} className="relative size-16 overflow-hidden rounded-xl bg-mint">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={publicMediaUrl(p.storage_path) ?? ''} alt="" className="h-full w-full object-cover" loading="lazy" />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => remove(p.id)}
+              className="absolute right-0.5 top-0.5 grid size-7 place-items-center rounded-full bg-surface/90"
+              aria-label={`${t('removePhoto')}: ${label}`}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </figure>
+        ))}
+        {photos.length < max ? (
+          <label
+            className={`grid size-16 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-line text-sprout-deep ${busy ? 'opacity-50' : ''}`}
+          >
+            <Icon name="camera" size={20} />
+            <span className="sr-only">{t('addProductPhoto', { name: label })}</span>
+            <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => add(e.target.files)} />
+          </label>
+        ) : null}
+        {photos.length === 0 ? <span className="text-xs text-soil">{t('productPhotoHint')}</span> : null}
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm font-semibold">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
