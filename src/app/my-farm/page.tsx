@@ -84,6 +84,13 @@ export default async function MyFarmPage({ searchParams }: { searchParams: Promi
           </span>
         </Link>
         <Link
+          href="/vets"
+          className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 text-sm font-bold"
+        >
+          <Icon name="cross" className="shrink-0 text-sprout-deep" />
+          {t('nav.vets')}
+        </Link>
+        <Link
           href="/account"
           className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 text-sm font-bold"
         >

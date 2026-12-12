@@ -262,6 +262,13 @@ export function ExploreClient({ categories, groups, counties, initialQ = '', ini
         <Icon name="trend" size={16} />
         {tAll('prices.title')}
       </Link>
+      <Link
+        href="/vets"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-sprout/40 bg-mint px-3.5 text-sm font-semibold text-sprout-deep shadow-sm lg:hidden"
+      >
+        <Icon name="cross" size={16} />
+        {tAll('nav.vets')}
+      </Link>
     </ScrollRow>
   );
 

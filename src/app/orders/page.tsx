@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Icon } from '@/components/Icon';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { InboxSwitch } from '@/components/InboxSwitch';
 import { listOrders } from '@/domains/orders/queries';
 import type { OrderSummary } from '@/domains/orders/types';
 import { requireViewer } from '@/lib/auth/viewer';
@@ -26,6 +27,7 @@ export default async function OrdersPage() {
         <h1 className="text-[26px] font-extrabold tracking-tight">{t('title')}</h1>
         <LanguageSwitch />
       </header>
+      <InboxSwitch />
 
       {managesFarms ? (
         <section className="flex flex-col gap-2.5">
