@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/prices`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${siteUrl}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${siteUrl}/data-protection`, changeFrequency: 'yearly', priority: 0.2 },
   ];
   if (!isDbConfigured) return fixed;
   const farms = await withUser(

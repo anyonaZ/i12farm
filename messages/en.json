@@ -104,7 +104,7 @@
     "fullName": "Your name",
     "phone": "Phone number",
     "phoneHint": "You sign in with this number. It is not shown publicly.",
-    "consent": "I agree that i12farm keeps my details to show my farm and connect me with buyers and services.",
+    "consent": "I am 18 or older, and I agree to the <terms>terms and conditions</terms> and to my data being used as the <privacy>privacy notice</privacy> explains.",
     "signUpButton": "Create account",
     "creating": "Creating account…",
     "emailTitle": "Sign in with an email link",
@@ -145,7 +145,6 @@
       "tooManySignups": "Too many new accounts from this network. Try again in an hour.",
       "emailMissing": "Add your email address."
     },
-    "consentLinks": "Read the privacy notice and terms.",
     "titleUp": "Join i12farm",
     "subtitleUp": "One account to order from farms, pin your farm and talk to buyers.",
     "emailRequired": "Email",
@@ -728,7 +727,12 @@
     "contact": "Questions or requests: {email}",
     "contactInApp": "Questions or requests: message us from the app, or ask your field agent.",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "dataProtection": "Data protection",
+    "documents": "Legal documents",
+    "contents": "Contents",
+    "draft": "Draft for review: this document has not yet been checked by a lawyer, and details in highlighted brackets are still to be filled in.",
+    "copyright": "© {year} i12farm. Made in Kenya."
   },
   "farmEdit": {
     "edit": "Edit",
@@ -1063,12 +1067,13 @@
     "checkout": "Checkout",
     "prices": "Market prices",
     "partner": "County insights",
-    "terms": "Terms of use",
+    "terms": "Terms and conditions",
     "messages": "Messages",
     "inbox": "Inbox",
     "privacy": "Privacy notice",
     "ebooks": "Ebooks",
-    "market": "Market"
+    "market": "Market",
+    "dataProtection": "Data protection policy"
   },
   "forms": {
     "required": "Please fill this in.",

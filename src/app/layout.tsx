@@ -7,6 +7,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { AppRuntime } from '@/components/AppRuntime';
 import { EmailRequired } from '@/components/EmailRequired';
 import { FieldErrors } from '@/components/FieldErrors';
+import { SiteFooter } from '@/components/LegalPage';
 import { TopNav } from '@/components/TopNav';
 import { displayName, getViewer } from '@/lib/auth/viewer';
 import { publicDemo } from '@/lib/demo';
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div id="main" tabIndex={-1} className="mx-auto min-h-dvh max-w-md outline-none lg:min-h-[calc(100dvh-4rem)] lg:max-w-none">
             {children}
           </div>
+          <SiteFooter />
           <BottomNav />
           {/* Accounts from before email was required add one before carrying on. */}
           {viewer && !viewer.email ? <EmailRequired /> : null}

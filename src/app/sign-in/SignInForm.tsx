@@ -256,10 +256,18 @@ function CreateAccount({ next }: { next: string }) {
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0 accent-sprout-deep" />
         <span>
-          {t('consent')}{' '}
-          <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-sprout-deep underline">
-            {t('consentLinks')}
-          </a>
+          {t.rich('consent', {
+            terms: (chunks) => (
+              <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-sprout-deep underline">
+                {chunks}
+              </a>
+            ),
+            privacy: (chunks) => (
+              <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-sprout-deep underline">
+                {chunks}
+              </a>
+            ),
+          })}
         </span>
       </label>
       <button type="submit" disabled={pending} className="btn-primary">

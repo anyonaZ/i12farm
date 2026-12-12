@@ -13,8 +13,10 @@ async function handle(request: NextRequest) {
   const b = Buffer.from(secret);
   if (secret.length < 24 || a.length !== b.length || !timingSafeEqual(a, b)) return new NextResponse(null, { status: 404 });
   const [{ result }] = await getSql()<{ result: unknown }[]>`select public.run_maintenance() as result`;
+  // Deletes or strips old security and usage records, as the privacy notice promises.
+  const [{ retention }] = await getSql()<{ retention: unknown }[]>`select public.run_retention() as retention`;
   const pushed = await sendPending().catch(() => 0);
-  return NextResponse.json({ ...(result as object), notifications_sent: pushed }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json({ ...(result as object), retention, notifications_sent: pushed }, { headers: { 'cache-control': 'no-store' } });
 }
 
 export const GET = handle;
