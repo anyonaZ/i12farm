@@ -25,7 +25,7 @@ interface Props {
 }
 
 const KENYA_VIEW: { center: [number, number]; zoom: number } = { center: [35.6, -0.7], zoom: 6.2 };
-const SHEET_COLLAPSED = 214;
+const SHEET_COLLAPSED = 222;
 
 export function ExploreClient({ categories, groups, counties, initialQ = '', initialCounty = null, initialCat = null }: Props) {
   const t = useTranslations('explore');
@@ -306,7 +306,7 @@ export function ExploreClient({ categories, groups, counties, initialQ = '', ini
             {list.length === 0 ? (
               emptyState(false)
             ) : (
-              <div className="grid grid-cols-1 gap-x-5 gap-y-8 xl:grid-cols-2">
+              <div className="grid grid-cols-3 gap-x-3 gap-y-5 2xl:grid-cols-4">
                 {desktopSorted.map((f) => (
                   <div
                     key={f.id}
@@ -315,9 +315,9 @@ export function ExploreClient({ categories, groups, counties, initialQ = '', ini
                     onMouseLeave={() => setHovered(null)}
                     onFocus={() => setHovered(f.id)}
                     onBlur={() => setHovered(null)}
-                    className={`rounded-2xl transition-shadow ${f.id === selected ? 'shadow-[0_0_0_3px_var(--color-sprout)]' : ''}`}
+                    className="min-w-0"
                   >
-                    <FarmCard farm={f} layout="wide" categoryName={categoryName} />
+                    <FarmCard farm={f} layout="tile" selected={f.id === selected} categoryName={categoryName} />
                   </div>
                 ))}
               </div>
@@ -358,15 +358,17 @@ export function ExploreClient({ categories, groups, counties, initialQ = '', ini
         {list.length === 0 ? (
           emptyState(true)
         ) : sheetOpen ? (
-          <div className="flex flex-col gap-5 overflow-y-auto px-4 pb-6 pt-1">
+          <div className="grid grid-cols-3 content-start gap-x-2.5 gap-y-4 overflow-y-auto px-4 pb-6 pt-1 sm:grid-cols-4">
             {sorted.map((f) => (
-              <FarmCard key={f.id} farm={f} layout="wide" categoryName={categoryName} />
+              <FarmCard key={f.id} farm={f} layout="tile" selected={f.id === selected} categoryName={categoryName} />
             ))}
           </div>
         ) : (
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3.5 pt-1 [scrollbar-width:none]">
+          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-3.5 pt-1 [scrollbar-width:none]">
             {sorted.map((f) => (
-              <FarmCard key={f.id} farm={f} layout="compact" selected={f.id === selected} categoryName={categoryName} />
+              <div key={f.id} className="w-[calc((100%-1.25rem)/3)] shrink-0 snap-start sm:w-[calc((100%-1.875rem)/4)]">
+                <FarmCard farm={f} layout="tile" selected={f.id === selected} categoryName={categoryName} />
+              </div>
             ))}
           </div>
         )}
