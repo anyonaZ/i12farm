@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { CartStepper } from '@/components/cart/CartStepper';
 import { FarmCover } from '@/components/farm/FarmCover';
 import { Icon } from '@/components/Icon';
+import { useAdTracking } from '@/components/ads/AdTracker';
 import { formatQty, kes } from '@/lib/format';
 
 export interface ProductCardItem {
@@ -27,6 +28,7 @@ export interface ProductCardItem {
   rating: number | null;
   reviews: number;
   mine: boolean;
+  adId?: string | null;
 }
 
 // One product on the Market: farm photo (or generated cover), labels, price per
@@ -38,9 +40,12 @@ export function ProductCard({ p, slot = false, compact = false }: { p: ProductCa
   const href = `/f/${p.farm.slug}#l-${p.id}`;
   const off = p.wasPrice && p.price ? Math.round((1 - p.price / p.wasPrice) * 100) : 0;
   const canAdd = !p.mine && p.price !== null && (p.quantity === null || p.quantity > 0);
+  const ad = useAdTracking<HTMLElement>(slot ? p.adId : null, p.farm.id);
 
   return (
     <article
+      ref={ad.ref}
+      onClickCapture={ad.onClickCapture}
       className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface ${
         slot ? 'border-lime/70 shadow-[0_0_0_1px_var(--color-lime)]' : 'border-line'
       } ${compact ? 'w-44 shrink-0 snap-start sm:w-52' : ''}`}
@@ -90,7 +95,9 @@ export function ProductCard({ p, slot = false, compact = false }: { p: ProductCa
         </p>
         <p className="truncate text-xs text-soil">
           {p.place}
-          {p.distanceKm !== null ? ` · ${t('market.km', { n: p.distanceKm < 10 ? p.distanceKm.toFixed(1) : Math.round(p.distanceKm) })}` : ''}
+          {p.distanceKm !== null
+            ? ` · ${t('market.km', { n: p.distanceKm < 10 ? p.distanceKm.toFixed(1) : Math.round(p.distanceKm) })}`
+            : ''}
           {p.rating !== null && p.reviews > 0 ? (
             <>
               {' · '}

@@ -46,6 +46,8 @@ export const EVENT_NAMES = [
   'message.sent',
   // Phase 2b
   'promotion.started',
+  'ad.seen',
+  'ad.tapped',
   'booking.date_chosen',
   // Phase 3 · Reach
   'vet.requested',

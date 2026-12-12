@@ -10,6 +10,8 @@ import { getViewer } from '@/lib/auth/viewer';
 import { displayPhone } from '@/lib/phone';
 import type { Locale } from '@/i18n/config';
 import { VetRequestForm } from './VetRequestForm';
+import { VetSpotlight } from '@/components/ads/VetSpotlight';
+import { vetSpotlight } from '@/domains/promotions/queries';
 import { RequestActions, TakeRequest } from './VetActions';
 
 export const generateMetadata = titled('vets');
@@ -41,7 +43,7 @@ export default async function VetsPage() {
   const locale = (await getLocale()) as Locale;
   const format = await getFormatter();
   const viewer = await getViewer();
-  const [counties, categories, vets, mine, myFarms, inbox, vetCounties] = await Promise.all([
+  const [counties, categories, vets, mine, myFarms, inbox, vetCounties, spotlight] = await Promise.all([
     listCounties(),
     listFarmCategories(locale),
     listVetFarms(viewer?.countyCode ?? null),
@@ -49,6 +51,7 @@ export default async function VetsPage() {
     viewer ? myVetFarms(viewer) : Promise.resolve([]),
     viewer ? vetInbox(viewer) : Promise.resolve([]),
     listVetCounties(),
+    vetSpotlight(viewer?.countyCode ?? null),
   ]);
   const animalName = (slug: string) => categories?.find((c) => c.slug === slug)?.name ?? slug;
   const animals = ANIMALS.map((slug) => ({ slug, name: animalName(slug) }));
@@ -56,6 +59,7 @@ export default async function VetsPage() {
 
   const askColumn = (
     <div className="flex flex-col gap-5">
+      <VetSpotlight vets={spotlight} />
       {viewer ? (
         <VetRequestForm
           counties={counties ?? []}

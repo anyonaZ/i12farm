@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { cancelAd } from '@/domains/promotions/actions';
-import type { FarmAd } from '@/domains/promotions/queries';
+import type { AdStats, FarmAd } from '@/domains/promotions/queries';
 import { kes } from '@/lib/format';
 import { AdPay } from './AdPay';
 
@@ -21,11 +21,13 @@ const TONE: Record<string, string> = {
 export function AdList({
   farmId,
   ads,
+  stats,
   defaultPhone,
   simulate,
 }: {
   farmId: string;
   ads: FarmAd[];
+  stats: Record<string, AdStats>;
   defaultPhone: string;
   simulate: boolean;
 }) {
@@ -58,6 +60,20 @@ export function AdList({
             </div>
             {ad.starts_at && ad.ends_at && (ad.status === 'active' || ad.status === 'expired') ? (
               <p className="text-sm tabular-nums text-soil">{t('runs', { start: day(ad.starts_at), end: day(ad.ends_at) })}</p>
+            ) : null}
+            {stats[ad.id] ? (
+              <p className="text-sm text-soil">
+                <span className="font-semibold text-ink">{t('stats.title')}: </span>
+                {[
+                  ad.placement === 'sponsored_farm' ? null : t('stats.seen', { n: stats[ad.id].seen }),
+                  ad.placement === 'sponsored_farm' ? null : t('stats.taps', { n: stats[ad.id].taps }),
+                  t('stats.views', { n: stats[ad.id].farm_views }),
+                  t('stats.contacts', { n: stats[ad.id].contacts }),
+                  t('stats.orders', { n: stats[ad.id].orders }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
             ) : null}
             {ad.status === 'refused' && ad.review_note ? (
               <p className="rounded-xl bg-amber/15 px-3 py-2 text-sm">{t('reason', { note: ad.review_note })}</p>
