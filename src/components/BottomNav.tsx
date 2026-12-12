@@ -10,14 +10,15 @@ const ITEMS = [
   { href: '/', key: 'explore', icon: CompassIcon },
   { href: '/market', key: 'market', icon: MarketIcon },
   { href: '/ebooks', key: 'ebooks', icon: EbooksIcon },
-  { href: '/orders', key: 'orders', icon: BagIcon },
+  { href: '/inbox', key: 'inbox', icon: InboxIcon },
   { href: '/my-farm', key: 'myFarm', icon: SproutIcon },
 ] as const;
 
-// Inbox, Vets, Prices, Account, Insights and Admin are reached from My Farm
-// (and Vets/Prices also from the Explore chips), so those tabs light up My Farm
-// and its badge carries their unread counts.
-const UNDER_MY_FARM = ['/my-farm', '/inbox', '/vets', '/prices', '/account', '/partner', '/admin'];
+// One Inbox tab covers messages and orders (a switch on top of both pages).
+// Vets, Prices, Account, Insights and Admin are reached from My Farm (Vets and
+// Prices also from the Explore chips), so those pages light up My Farm.
+const UNDER_INBOX = ['/inbox', '/orders'];
+const UNDER_MY_FARM = ['/my-farm', '/vets', '/prices', '/account', '/partner', '/admin'];
 
 // Screens where the tab bar would only invite a tap that loses work.
 const HIDDEN = [/^\/my-farm\/new/, /^\/my-farm\/[^/]+\/edit/];
@@ -40,12 +41,21 @@ export function BottomNav() {
               ? pathname === '/' || pathname.startsWith('/f/')
               : href === '/my-farm'
                 ? UNDER_MY_FARM.some((p) => pathname.startsWith(p))
-                : pathname.startsWith(href);
-          const n = key === 'myFarm' ? (counts.inbox ?? 0) + (counts.vets ?? 0) : counts[key as keyof typeof counts];
+                : href === '/inbox'
+                  ? UNDER_INBOX.some((p) => pathname.startsWith(p))
+                  : pathname.startsWith(href);
+          const n =
+            key === 'inbox'
+              ? (counts.inbox ?? 0) + (counts.orders ?? 0)
+              : key === 'myFarm'
+                ? counts.vets
+                : undefined;
+          // Open straight on orders when only orders are waiting.
+          const to = key === 'inbox' && counts.orders && !counts.inbox ? '/orders' : href;
           return (
             <li key={href} className="flex-1">
               <Link
-                href={href}
+                href={to}
                 aria-current={active ? 'page' : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold min-[400px]:text-xs ${
                   active ? 'text-sprout-deep' : 'text-soil'
@@ -69,7 +79,6 @@ function MarketIcon() {
   return <Icon name="store" size={22} />;
 }
 
-
 function EbooksIcon() {
   return <Icon name="library" size={22} />;
 }
@@ -83,14 +92,15 @@ function CompassIcon() {
   );
 }
 
-function BagIcon() {
+function InboxIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M5 8h14l-1.2 12.5H6.2z" strokeLinejoin="round" />
-      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" strokeLinecap="round" />
+      <path d="M4 5h16v14H4z" strokeLinejoin="round" />
+      <path d="M4 13h5l1.5 2.5h3L15 13h5" strokeLinejoin="round" />
     </svg>
   );
 }
+
 
 
 function SproutIcon() {

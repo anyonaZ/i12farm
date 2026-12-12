@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { FarmCover } from '@/components/farm/FarmCover';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { InboxSwitch } from '@/components/InboxSwitch';
 import { listConversations } from '@/domains/messaging/queries';
 import { requireViewer } from '@/lib/auth/viewer';
 
@@ -20,6 +21,7 @@ export default async function InboxPage() {
         <h1 className="text-[26px] font-extrabold tracking-tight">{t('inbox.title')}</h1>
         <LanguageSwitch />
       </header>
+      <InboxSwitch />
       {conversations.length === 0 ? (
         <p className="card text-soil">{t('inbox.empty')}</p>
       ) : (
