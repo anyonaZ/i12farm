@@ -9,12 +9,15 @@ import { Badge, useNavCounts } from '@/components/use-nav-counts';
 const ITEMS = [
   { href: '/', key: 'explore', icon: CompassIcon },
   { href: '/market', key: 'market', icon: MarketIcon },
-  { href: '/orders', key: 'orders', icon: BagIcon },
-  { href: '/vets', key: 'vets', icon: VetIcon },
   { href: '/ebooks', key: 'ebooks', icon: EbooksIcon },
-  { href: '/inbox', key: 'inbox', icon: InboxIcon },
+  { href: '/orders', key: 'orders', icon: BagIcon },
   { href: '/my-farm', key: 'myFarm', icon: SproutIcon },
 ] as const;
+
+// Inbox, Vets, Prices, Account, Insights and Admin are reached from My Farm
+// (and Vets/Prices also from the Explore chips), so those tabs light up My Farm
+// and its badge carries their unread counts.
+const UNDER_MY_FARM = ['/my-farm', '/inbox', '/vets', '/prices', '/account', '/partner', '/admin'];
 
 // Screens where the tab bar would only invite a tap that loses work.
 const HIDDEN = [/^\/my-farm\/new/, /^\/my-farm\/[^/]+\/edit/];
@@ -32,7 +35,13 @@ export function BottomNav() {
     >
       <ul className="mx-auto flex max-w-md justify-around">
         {ITEMS.map(({ href, key, icon: Icon }) => {
-          const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+          const active =
+            href === '/'
+              ? pathname === '/' || pathname.startsWith('/f/')
+              : href === '/my-farm'
+                ? UNDER_MY_FARM.some((p) => pathname.startsWith(p))
+                : pathname.startsWith(href);
+          const n = key === 'myFarm' ? (counts.inbox ?? 0) + (counts.vets ?? 0) : counts[key as keyof typeof counts];
           return (
             <li key={href} className="flex-1">
               <Link
@@ -44,7 +53,7 @@ export function BottomNav() {
               >
                 <span className={`relative rounded-full px-3 py-1 min-[400px]:px-4 ${active ? 'bg-sprout/15' : ''}`}>
                   <Icon />
-                  <Badge n={counts[key as keyof typeof counts]} label={t('badge', { n: counts[key as keyof typeof counts] ?? 0 })} />
+                  <Badge n={n} label={t('badge', { n: n ?? 0 })} />
                 </span>
                 {t(key)}
               </Link>
@@ -60,9 +69,6 @@ function MarketIcon() {
   return <Icon name="store" size={22} />;
 }
 
-function VetIcon() {
-  return <Icon name="cross" size={22} />;
-}
 
 function EbooksIcon() {
   return <Icon name="library" size={22} />;
@@ -86,14 +92,6 @@ function BagIcon() {
   );
 }
 
-function InboxIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M4 5h16v14H4z" strokeLinejoin="round" />
-      <path d="M4 13h5l1.5 2.5h3L15 13h5" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function SproutIcon() {
   return (
