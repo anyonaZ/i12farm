@@ -134,6 +134,11 @@ if [[ -f "$TESTS/listing_photos_test.sql" ]]; then
   "${PSQL[@]}" -f "$TESTS/listing_photos_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
 fi
 
+if [[ -f "$TESTS/payout_safeguards_test.sql" ]]; then
+  echo "→ payout number safeguard tests"
+  "${PSQL[@]}" -f "$TESTS/payout_safeguards_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
+fi
+
 if [[ -f "$TESTS/ad_placements_test.sql" ]]; then
   echo "→ ad placement tests"
   "${PSQL[@]}" -f "$TESTS/ad_placements_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'

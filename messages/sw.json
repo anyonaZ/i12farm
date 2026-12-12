@@ -933,7 +933,14 @@
     "percent": "pamoja na % ya kiasi",
     "feesSaved": "Ada zimehifadhiwa.",
     "feesExample": "Hakuna ada. Mfano:\n1000, 15\n*, 30",
-    "feesSave": "Hifadhi ada"
+    "feesSave": "Hifadhi ada",
+    "savedHeld": "Imehifadhiwa. Namba ni ya {name}. Kwa kuwa namba imebadilika, malipo yatasubiri saa 48 na watu wa shamba wamearifiwa.",
+    "changeHint": "Kubadilisha namba kunasimamisha malipo kwa saa 48, na mwenye shamba na wakala wanaarifiwa, ili mabadiliko yasiyotarajiwa yazuiwe.",
+    "confirmPassword": "Nenosiri lako la i12farm (kuthibitisha ni wewe)",
+    "err_password": "Nenosiri si sahihi.",
+    "onHold": "Malipo yamesimamishwa hadi {until} kwa sababu namba ya malipo imebadilika. Kama hukufanya au kutarajia mabadiliko haya, wasiliana na i12farm sasa.",
+    "onHoldAdmin": "Yamesimamishwa hadi {until}: namba ya malipo imebadilika. Mpigie mkulima kuthibitisha kabla ya kuondoa.",
+    "liftHold": "Ondoa usimamishaji"
   },
   "push": {
     "orderPaid": {
@@ -995,6 +1002,10 @@
     "adRefused": {
       "title": "Tangazo lako linahitaji marekebisho",
       "body": "Fungua Shamba Langu uone sababu na ujaribu tena."
+    },
+    "payoutAccountChanged": {
+      "title": "Namba ya malipo imebadilishwa",
+      "body": "Mtu amebadilisha mahali pesa za {farm} zinapotumwa. Malipo yanasubiri saa 48. Fungua kuangalia."
     }
   },
   "notify": {

@@ -933,7 +933,14 @@
     "percent": "plus % of the amount",
     "feesSaved": "Charges saved.",
     "feesExample": "No charge. Example:\n1000, 15\n*, 30",
-    "feesSave": "Save charges"
+    "feesSave": "Save charges",
+    "savedHeld": "Saved. The number belongs to {name}. Because the number changed, payouts wait 48 hours and the farm's people have been told.",
+    "changeHint": "Changing the number puts payouts on hold for 48 hours, and the farm owner and agent are told, so a change nobody expected can be stopped.",
+    "confirmPassword": "Your i12farm password (to confirm it's you)",
+    "err_password": "That password is not right.",
+    "onHold": "Payouts are on hold until {until} because the payout number changed. If you didn't make or expect this change, contact i12farm now.",
+    "onHoldAdmin": "On hold until {until}: payout number changed. Call the farmer to confirm before lifting.",
+    "liftHold": "Lift hold"
   },
   "push": {
     "orderPaid": {
@@ -995,6 +1002,10 @@
     "adRefused": {
       "title": "Your ad needs changes",
       "body": "Open My Farm to see why and try again."
+    },
+    "payoutAccountChanged": {
+      "title": "Payout number changed",
+      "body": "Someone changed where {farm}'s money is sent. Payouts wait 48 hours. Open to check."
     }
   },
   "notify": {

@@ -8,6 +8,7 @@ import {
   cancelBatchAction,
   checkBatchAction,
   prepareBatchAction,
+  releaseHoldAction,
   removeLineAction,
 } from '@/domains/admin/payout-actions';
 import { kes } from '@/lib/format';
@@ -20,6 +21,8 @@ export interface CandidateRow {
   sub: string;
   due: number;
   ready: boolean;
+  /** "On hold until …" when the farm's payout number changed recently. */
+  hold: string | null;
 }
 
 /** Pick what goes into the next batch. Lines without payout details can't be picked. */
@@ -81,6 +84,25 @@ export function PrepareBatch({ rows }: { rows: CandidateRow[] }) {
               </span>
               <b className="shrink-0 tabular-nums">{kes(r.due)}</b>
             </label>
+            {r.hold ? (
+              <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-amber/15 px-3 py-2 text-sm">
+                <span className="flex-1 font-semibold">{r.hold}</span>
+                <button
+                  type="button"
+                  className="chip min-h-10"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const x = await releaseHoldAction(r.id);
+                      if (!x.ok) setMessage(x.error);
+                      router.refresh();
+                    })
+                  }
+                >
+                  {t('liftHold')}
+                </button>
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

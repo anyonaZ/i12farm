@@ -13,11 +13,14 @@ export function PayoutAccountForm({
   current,
   banks,
   defaultMobile,
+  needsPassword,
 }: {
   farmId: string;
   current: PayoutAccount | null;
   banks: { code: string; name: string }[];
   defaultMobile: string;
+  /** Ask for the account password before saving (accounts that have one). */
+  needsPassword: boolean;
 }) {
   const t = useTranslations('payouts');
   const router = useRouter();
@@ -28,15 +31,22 @@ export function PayoutAccountForm({
   function submit(form: FormData) {
     const get = (k: string) => String(form.get(k) ?? '').trim() || null;
     start(async () => {
-      const r = await savePayoutAccountAction(farmId, {
-        channel,
-        mobile: get('mobile'),
-        bank_code: get('bank_code'),
-        account_number: get('account_number'),
-        business_number: get('business_number'),
-      });
+      const r = await savePayoutAccountAction(
+        farmId,
+        {
+          channel,
+          mobile: get('mobile'),
+          bank_code: get('bank_code'),
+          account_number: get('account_number'),
+          business_number: get('business_number'),
+        },
+        String(form.get('password') ?? ''),
+      );
       if (r.ok) {
-        setResult({ ok: true, text: t('saved', { name: r.data.registeredName }) });
+        setResult({
+          ok: true,
+          text: r.data.holdUntil ? t('savedHeld', { name: r.data.registeredName }) : t('saved', { name: r.data.registeredName }),
+        });
         router.refresh();
       } else if (r.error.startsWith('check:')) {
         setResult({ ok: false, text: t('err_check', { reason: r.error.slice(6) }) });
@@ -144,6 +154,13 @@ export function PayoutAccountForm({
       ) : null}
 
       <p className="text-xs text-soil">{t('nameHint')}</p>
+      {current ? <p className="text-xs text-soil">{t('changeHint')}</p> : null}
+      {needsPassword ? (
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          {t('confirmPassword')}
+          <input name="password" type="password" autoComplete="current-password" className={input} required />
+        </label>
+      ) : null}
       <button type="submit" disabled={pending} className="btn-primary">
         {pending ? t('saving') : t('save')}
       </button>

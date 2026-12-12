@@ -31,7 +31,18 @@ export default async function PayoutsPage() {
           .join(' · ')
       : t('payouts.noDetails'),
     due: c.due_kes,
-    ready: Boolean(c.channel),
+    ready: Boolean(c.channel) && !c.hold_until,
+    hold: c.hold_until
+      ? t('payouts.onHoldAdmin', {
+          until: format.dateTime(new Date(c.hold_until), {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Africa/Nairobi',
+          }),
+        })
+      : null,
   }));
 
   return (
