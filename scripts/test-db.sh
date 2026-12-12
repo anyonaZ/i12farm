@@ -124,6 +124,11 @@ if [[ -f "$TESTS/market_test.sql" ]]; then
   "${PSQL[@]}" -f "$TESTS/market_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
 fi
 
+if [[ -f "$TESTS/ads_test.sql" ]]; then
+  echo "→ ads tests"
+  "${PSQL[@]}" -f "$TESTS/ads_test.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p; /passed/p'
+fi
+
 echo "→ seed_demo.sql (applies cleanly on top)"
 "${PSQL[@]}" -f "$ROOT/db/seed_demo.sql"
 "${PSQL[@]}" -t -c "select 'published farms: ' || count(*) from public.farms where status = 'published'"

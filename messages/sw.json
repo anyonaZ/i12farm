@@ -983,6 +983,14 @@
     "vetToday": {
       "title": "",
       "body": " · leo"
+    },
+    "adApproved": {
+      "title": "Tangazo lako limekubaliwa",
+      "body": "Lipa KES {amount} kwenye Shamba Langu ili lianze."
+    },
+    "adRefused": {
+      "title": "Tangazo lako linahitaji marekebisho",
+      "body": "Fungua Shamba Langu uone sababu na ujaribu tena."
     }
   },
   "notify": {
@@ -999,7 +1007,7 @@
     "topic_orders": "Oda",
     "topic_messages": "Ujumbe",
     "topic_vets": "Maombi ya daktari",
-    "topic_payouts": "Malipo",
+    "topic_payouts": "Malipo na matangazo",
     "test": "Tuma jaribio",
     "testSent": "Jaribio limetumwa. Litafika baada ya sekunde chache.",
     "saved": "Imehifadhiwa.",
@@ -1044,7 +1052,7 @@
     "editFarm": "Hariri shamba",
     "myFarm": "Shamba Langu",
     "payoutDetails": "Tunapotuma pesa zako",
-    "featureFarm": "Dhamini shamba lako",
+    "featureFarm": "Tangaza",
     "pinFarm": "Weka shamba lako",
     "vets": "Madaktari wa mifugo",
     "farmNotFound": "Shamba halikupatikana",
@@ -1168,5 +1176,86 @@
     "yours": "Bidhaa yako",
     "km": "km {n}",
     "howOrdered": "Bidhaa hupangwa kwa alama ya shamba: kuthibitishwa, maoni, wageni, maelezo kamili na uaminifu, pamoja na ziada ndogo kwa ziara za shamba. Kulipa hakupandishi bidhaa; bidhaa zilizolipiwa huonekana tu kwenye nafasi zilizoandikwa Imedhaminiwa (zisizozidi 2 kati ya kila 10)."
+  },
+  "ads": {
+    "title": "Tangaza",
+    "intro": "Matangazo huwa na alama ya Imedhaminiwa na hayabadilishi nafasi yako kwenye orodha ya kawaida ya mashamba. Chagua mahali pa kuonekana na kwa wiki ngapi. Msimamizi hukagua kila tangazo ndani ya siku moja, kisha unalipa kwa M-Pesa.",
+    "introNoReview": "Matangazo huwa na alama ya Imedhaminiwa na hayabadilishi nafasi yako kwenye orodha ya kawaida ya mashamba. Chagua mahali pa kuonekana na kwa wiki ngapi, kisha ulipe kwa M-Pesa.",
+    "where": "Mahali pa kuonekana",
+    "placements": {
+      "sponsored_farm": {
+        "name": "Shamba lililodhaminiwa",
+        "where": "Kwanza kwenye orodha ya mashamba, ramani na utafutaji katika {county}"
+      },
+      "sponsored_product": {
+        "name": "Bidhaa iliyodhaminiwa",
+        "where": "Bidhaa moja kwenye nafasi za Imedhaminiwa Sokoni katika {county}"
+      },
+      "vet_spotlight": {
+        "name": "Daktari maarufu",
+        "where": "Juu ya ukurasa wa Madaktari katika {county}"
+      },
+      "prices_banner": {
+        "name": "Bango la Bei",
+        "where": "Bango kwenye ukurasa wa Bei kwa kaunti utakayochagua"
+      }
+    },
+    "perWeek": "{price} kwa wiki",
+    "slots": "{n, plural, one {Nafasi 1} other {Nafasi #}} kwa kila kaunti",
+    "notVet": "Ni kwa mashamba yanayotoa huduma za daktari wa mifugo tu.",
+    "product": "Bidhaa",
+    "noProducts": "Ongeza bidhaa yenye bei kwanza.",
+    "county": "Kaunti",
+    "headline": "Maandishi ya tangazo",
+    "headlineOptional": "Maandishi ya tangazo (si lazima)",
+    "headlineHint": "Hadi herufi 80, kama: Maziwa freshi kila asubuhi",
+    "weeks": "Muda gani",
+    "weeksN": "{n, plural, one {Wiki 1} other {Wiki #}}",
+    "total": "Jumla",
+    "discount": "Punguzo la shamba lililothibitishwa: {pct}%",
+    "nextStart": "Nafasi zote zimejaa hadi {date}. Tangazo lako lingeanza wakati huo.",
+    "startsNow": "Kuna nafasi sasa.",
+    "submitReview": "Tuma likaguliwe",
+    "submitPay": "Endelea kulipa",
+    "sentForReview": "Limetumwa. Msimamizi hukagua matangazo ndani ya siku moja, na tutakujulisha unapoweza kulipa.",
+    "yourAds": "Matangazo yako",
+    "none": "Bado hakuna matangazo.",
+    "status": {
+      "awaiting_review": "Linasubiri ukaguzi",
+      "refused": "Linahitaji marekebisho",
+      "awaiting_payment": "Limekubaliwa: lipa ili lianze",
+      "active": "Linaendelea",
+      "scheduled": "Limelipwa, linaanza {date}",
+      "expired": "Limeisha",
+      "cancelled": "Limeondolewa"
+    },
+    "runs": "{start} hadi {end}",
+    "reason": "Sababu: {note}",
+    "withdraw": "Ondoa",
+    "payWithin": "Lipa ndani ya siku 3 baada ya kukubaliwa ili kulibakiza.",
+    "paid": "Umelipa. Tangazo lako linaanza {date}.",
+    "back": "Rudi",
+    "cta": "Tangaza shamba hili",
+    "running": "{n, plural, one {Tangazo 1 linaendelea} other {Matangazo # yanaendelea}}"
+  },
+  "adminAds": {
+    "tab": "Matangazo",
+    "queueTitle": "Yanasubiri ukaguzi",
+    "queueEmpty": "Hakuna tangazo linalosubiri.",
+    "approve": "Kubali",
+    "refuse": "Kataa",
+    "note": "Sababu (shamba litaiona)",
+    "listTitle": "Yanayoendelea, yaliyopangwa na ya karibuni",
+    "listEmpty": "Hakuna matangazo katika siku 30 zilizopita.",
+    "settingsTitle": "Bei na nafasi za matangazo",
+    "settingsIntro": "Bei za kila wiki kwa KES. Kaunti zenye shughuli nyingi hulipa bei ya kwanza, nyingine zote ya pili. Hizi ni bei za muda hadi bei halisi ziwekwe.",
+    "slots": "Nafasi kwa kila kaunti",
+    "priceBusy": "Kaunti zenye shughuli nyingi",
+    "priceOther": "Kaunti nyingine",
+    "busyCounties": "Kaunti zenye shughuli nyingi (namba za kaunti, zikitenganishwa kwa koma)",
+    "discount": "Punguzo la shamba lililothibitishwa (%)",
+    "requireReview": "Kagua kila tangazo kabla shamba halijalipa",
+    "total": "{weeks} kwa {amount}",
+    "verified": "Limethibitishwa"
   }
 }

@@ -983,6 +983,14 @@
     "vetToday": {
       "title": "",
       "body": " · today"
+    },
+    "adApproved": {
+      "title": "Your ad is approved",
+      "body": "Pay KES {amount} in My Farm to start it."
+    },
+    "adRefused": {
+      "title": "Your ad needs changes",
+      "body": "Open My Farm to see why and try again."
     }
   },
   "notify": {
@@ -999,7 +1007,7 @@
     "topic_orders": "Orders",
     "topic_messages": "Messages",
     "topic_vets": "Vet requests",
-    "topic_payouts": "Payouts",
+    "topic_payouts": "Payouts and ads",
     "test": "Send a test",
     "testSent": "Test sent. It should arrive in a few seconds.",
     "saved": "Saved.",
@@ -1044,7 +1052,7 @@
     "editFarm": "Edit farm",
     "myFarm": "My Farm",
     "payoutDetails": "Where we send your money",
-    "featureFarm": "Sponsor your farm",
+    "featureFarm": "Advertise",
     "pinFarm": "Pin your farm",
     "vets": "Vets",
     "farmNotFound": "Farm not found",
@@ -1168,5 +1176,86 @@
     "yours": "Your listing",
     "km": "{n} km",
     "howOrdered": "Products are ordered by the farm's score: verified, reviews, visitors, complete details and reliability, with a small bonus for farm tours. Paying never moves a product up; paid products appear only in spots marked Sponsored (at most 2 in every 10)."
+  },
+  "ads": {
+    "title": "Advertise",
+    "intro": "Ads always carry a Sponsored label and never change your place in the normal farm list. Choose where to show and for how many weeks. An admin checks each ad within a day, then you pay by M-Pesa.",
+    "introNoReview": "Ads always carry a Sponsored label and never change your place in the normal farm list. Choose where to show and for how many weeks, then pay by M-Pesa.",
+    "where": "Where to show",
+    "placements": {
+      "sponsored_farm": {
+        "name": "Sponsored farm",
+        "where": "First in the farm list, map and search in {county}"
+      },
+      "sponsored_product": {
+        "name": "Sponsored product",
+        "where": "One product in the Market's Sponsored spots in {county}"
+      },
+      "vet_spotlight": {
+        "name": "Vet spotlight",
+        "where": "Top of the Vets tab in {county}"
+      },
+      "prices_banner": {
+        "name": "Prices banner",
+        "where": "A banner on the Prices page for the county you choose"
+      }
+    },
+    "perWeek": "{price} a week",
+    "slots": "{n, plural, one {1 spot} other {# spots}} per county",
+    "notVet": "Only for farms offering vet services.",
+    "product": "Product",
+    "noProducts": "Add a product with a price first.",
+    "county": "County",
+    "headline": "Ad text",
+    "headlineOptional": "Ad text (optional)",
+    "headlineHint": "Up to 80 characters, like: Fresh milk every morning",
+    "weeks": "How long",
+    "weeksN": "{n, plural, one {1 week} other {# weeks}}",
+    "total": "Total",
+    "discount": "Verified farm discount: {pct}% off",
+    "nextStart": "All spots are taken until {date}. Your ad would start then.",
+    "startsNow": "A spot is free now.",
+    "submitReview": "Send for review",
+    "submitPay": "Continue to payment",
+    "sentForReview": "Sent. An admin checks ads within a day, and we will tell you when you can pay.",
+    "yourAds": "Your ads",
+    "none": "No ads yet.",
+    "status": {
+      "awaiting_review": "Waiting for review",
+      "refused": "Needs changes",
+      "awaiting_payment": "Approved: pay to start",
+      "active": "Running",
+      "scheduled": "Paid, starts {date}",
+      "expired": "Ended",
+      "cancelled": "Withdrawn"
+    },
+    "runs": "{start} to {end}",
+    "reason": "Why: {note}",
+    "withdraw": "Withdraw",
+    "payWithin": "Pay within 3 days of approval to keep it.",
+    "paid": "Paid. Your ad runs from {date}.",
+    "back": "Back",
+    "cta": "Advertise this farm",
+    "running": "{n, plural, one {1 ad running} other {# ads running}}"
+  },
+  "adminAds": {
+    "tab": "Ads",
+    "queueTitle": "Waiting for review",
+    "queueEmpty": "No ads are waiting.",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "note": "Reason (the farm sees it)",
+    "listTitle": "Running, scheduled and recent",
+    "listEmpty": "No ads in the last 30 days.",
+    "settingsTitle": "Ad prices and spots",
+    "settingsIntro": "Weekly prices in KES. Busy counties pay the first price, all other counties the second. These are placeholders until real prices are set.",
+    "slots": "Spots per county",
+    "priceBusy": "Busy counties",
+    "priceOther": "Other counties",
+    "busyCounties": "Busy counties (county codes, comma separated)",
+    "discount": "Verified farm discount (%)",
+    "requireReview": "Check every ad before the farm can pay",
+    "total": "{weeks} for {amount}",
+    "verified": "Verified"
   }
 }

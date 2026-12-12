@@ -20,6 +20,8 @@ import {
   UpkeepButton,
   UserRow,
 } from './AdminControls';
+import { adminListAds, getAdSettings } from '@/domains/promotions/queries';
+import { AdsAdmin } from './AdsAdmin';
 import { RankingForm } from './FarmRanking';
 import { InsightsView } from './Insights';
 import { ReportedFarms } from './ReportedFarms';
@@ -34,7 +36,7 @@ export default async function AdminPage({
 }) {
   const viewer = await requireRole('admin', '/admin');
   const { q = '', tab: tabParam, all, days: daysParam } = await searchParams;
-  const TABS = ['insights', 'people', 'farms', 'money', 'vets', 'settings'] as const;
+  const TABS = ['insights', 'people', 'farms', 'money', 'ads', 'vets', 'settings'] as const;
   // An old or mistyped link (?tab=orders) opens People instead of an empty page.
   const tab = (TABS as readonly string[]).includes(tabParam ?? '') ? (tabParam as (typeof TABS)[number]) : 'people';
   const days = daysParam === '90' ? 90 : daysParam === '7' ? 7 : 30;
@@ -52,12 +54,15 @@ export default async function AdminPage({
         )
       : null;
   const ranking = tab === 'settings' ? await adminFarmRanking(viewer) : null;
+  const ads = tab === 'ads' ? await Promise.all([adminListAds(viewer), getAdSettings()]) : null;
+  const ta = await getTranslations('adminAds');
   const th = await getTranslations('adminHome');
   const tabs = [
     { key: 'insights', label: t('insights'), icon: 'chart' as const },
     { key: 'people', label: t('users'), icon: 'user' as const },
     { key: 'farms', label: t('farms'), icon: 'badge' as const },
     { key: 'money', label: t('money'), icon: 'wallet' as const },
+    { key: 'ads', label: ta('tab'), icon: 'star' as const },
     { key: 'vets', label: t('vetsTab'), icon: 'cross' as const },
     { key: 'settings', label: t('settings'), icon: 'clipboard' as const },
   ];
@@ -85,6 +90,7 @@ export default async function AdminPage({
       </ScrollRow>
 
       {tab === 'vets' ? <VetRequestsView viewer={viewer} /> : null}
+      {ads ? <AdsAdmin ads={ads[0]} settings={ads[1]} /> : null}
 
       {tab === 'people' ? (
         <>
@@ -229,9 +235,6 @@ export default async function AdminPage({
               autoCompleteDays={Number(settings.auto_complete_days ?? 3)}
               unpaidHours={Number(settings.unpaid_cancel_hours ?? 48)}
               declineHours={Number(settings.paid_decline_hours ?? 36)}
-              plans={((settings.premium_plans as { days: number; price: number }[] | undefined) ?? [])
-                .map((p) => `${p.days}, ${p.price}`)
-                .join('\n')}
             />
           </section>
           <section className="card gap-3">

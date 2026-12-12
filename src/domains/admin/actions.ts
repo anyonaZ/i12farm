@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { audit, createSignInLink } from '@/lib/auth/accounts';
 import { getViewer } from '@/lib/auth/viewer';
 import { dbMessage, getSql, withUser } from '@/lib/db';
+import { kickPush } from '@/lib/push';
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 const ROLES = ['farmer', 'buyer', 'provider', 'agent', 'partner', 'admin'];
@@ -141,32 +142,18 @@ export async function importPayouts(form: FormData): Promise<Result<{ ok: number
   return { ok: true, data: { ok, failed } };
 }
 
-export async function saveTradeSettings(input: { autoCompleteDays: number; unpaidHours: number; declineHours: number; plans: string }) {
+export async function saveTradeSettings(input: { autoCompleteDays: number; unpaidHours: number; declineHours: number }) {
   const days = Math.round(Number(input.autoCompleteDays));
   const hours = Math.round(Number(input.unpaidHours));
   if (!(days >= 1 && days <= 30)) return { ok: false as const, error: 'days must be 1 to 30' };
   if (!(hours >= 2 && hours <= 336)) return { ok: false as const, error: 'hours must be 2 to 336' };
   const decline = Math.round(Number(input.declineHours));
   if (!(decline >= 6 && decline <= 168)) return { ok: false as const, error: 'decline after 6 to 168 hours' };
-  const plans = input.plans
-    .split('\n')
-    .map((line) =>
-      line
-        .split(/[,;\s]+/)
-        .filter(Boolean)
-        .map(Number),
-    )
-    .filter((p) => p.length === 2)
-    .map(([d, price]) => ({ days: Math.round(d), price: Math.round(price) }));
-  if (plans.length === 0 || plans.some((p) => !(p.days >= 1 && p.days <= 365 && p.price >= 10 && p.price <= 100000))) {
-    return { ok: false as const, error: 'plans: one per line, days 1-365 and price 10-100000' };
-  }
   return run((me) =>
     withUser(me, async (tx) => {
       await tx`select public.admin_set_setting('auto_complete_days', ${tx.json(days)})`;
       await tx`select public.admin_set_setting('unpaid_cancel_hours', ${tx.json(hours)})`;
       await tx`select public.admin_set_setting('paid_decline_hours', ${tx.json(decline)})`;
-      await tx`select public.admin_set_setting('premium_plans', ${tx.json(plans)})`;
     }),
   );
 }
@@ -246,6 +233,52 @@ export async function saveRankingSettings(input: { weights: RankWeights }) {
   return run((me) =>
     withUser(me, async (tx) => {
       await tx`select public.admin_set_setting('rank_weights', ${tx.json(weights)})`;
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Ads (Dec 2026): review queue and ad settings
+// ---------------------------------------------------------------------------
+
+export async function reviewAd(promotionId: string, approve: boolean, note: string) {
+  const r = await run((me) =>
+    withUser(me, async (tx) => {
+      await tx`select public.admin_review_ad(${promotionId}, ${approve}, ${note.trim() || null}::text)`;
+    }),
+  );
+  if (r.ok) kickPush();
+  return r;
+}
+
+const AD_KEYS = ['sponsored_farm', 'sponsored_product', 'vet_spotlight', 'prices_banner'] as const;
+export type AdPlacementSettings = Record<(typeof AD_KEYS)[number], { slots: number; week: [number, number] }>;
+
+export async function saveAdSettings(input: {
+  placements: AdPlacementSettings;
+  busyCounties: number[];
+  verifiedDiscountPct: number;
+  requireReview: boolean;
+}) {
+  const placements = Object.fromEntries(
+    AD_KEYS.map((k) => [
+      k,
+      {
+        slots: Math.round(Number(input.placements[k]?.slots)),
+        week: [Math.round(Number(input.placements[k]?.week[0])), Math.round(Number(input.placements[k]?.week[1]))],
+      },
+    ]),
+  ) as AdPlacementSettings;
+  if (AD_KEYS.some((k) => !(placements[k].slots >= 0 && placements[k].week.every((w) => w >= 1)))) {
+    return { ok: false as const, error: 'slots 0 to 50 and prices of at least KES 1' };
+  }
+  const busy = [...new Set(input.busyCounties.map((c) => Math.round(Number(c))).filter((c) => c >= 1 && c <= 47))];
+  return run((me) =>
+    withUser(me, async (tx) => {
+      await tx`select public.admin_set_setting('ad_placements', ${tx.json(placements)})`;
+      await tx`select public.admin_set_setting('ad_busy_counties', ${tx.json(busy)})`;
+      await tx`select public.admin_set_setting('ad_verified_discount_pct', ${tx.json(Math.round(Number(input.verifiedDiscountPct)))})`;
+      await tx`select public.admin_set_setting('ads_require_review', ${tx.json(Boolean(input.requireReview))})`;
     }),
   );
 }
