@@ -32,6 +32,7 @@ export const EVENT_NAMES = [
   'farm.claimed',
   'farm.photo_added',
   'listing.quantity_changed',
+  'listing.photo_added',
   'cart.item_added',
   'cart.item_removed',
   'checkout.started',

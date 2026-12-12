@@ -15,6 +15,7 @@ import { AwsClient } from 'aws4fetch';
 export const MEDIA_PATH_RE = /^farms\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg|png)$/;
 export const MAX_PHOTO_BYTES = 2_000_000;
 export const MAX_PHOTOS_PER_FARM = 8;
+export const MAX_PHOTOS_PER_LISTING = 3;
 
 const driver = (process.env.MEDIA_DRIVER ?? (process.env.S3_BUCKET ? 's3' : 'local')) as 'local' | 's3';
 

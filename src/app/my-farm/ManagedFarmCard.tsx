@@ -8,7 +8,7 @@ import type { Viewer } from '@/lib/auth/viewer';
 import { kes } from '@/lib/format';
 import type { Locale } from '@/i18n/config';
 import { getPayoutAccount } from '@/domains/admin/disbursements';
-import { ClaimCode, PhotoManager, StockEditor } from './FarmTools';
+import { ClaimCode, ListingPhotos, PhotoManager, StockEditor } from './FarmTools';
 import { payoutWhere } from './payout-where';
 import { PriceEditor } from './PriceEditor';
 import { AddProduct, ListingControls, PauseFarm } from './ProductTools';
@@ -123,6 +123,7 @@ export async function ManagedFarmCard({
                 history={f.history[l.id] ?? []}
               />
               <StockEditor listingId={l.id} quantity={l.quantity === null ? null : Number(l.quantity)} label={label} />
+              <ListingPhotos listingId={l.id} label={label} photos={l.photos ?? []} />
               <ListingControls listingId={l.id} status={l.status} label={label} />
             </div>
           );

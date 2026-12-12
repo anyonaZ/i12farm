@@ -197,7 +197,8 @@
     "products": "{n, plural, one {1 product} other {# products}}",
     "waGreeting": "Hello {farmer}, I found {farm} on i12farm.",
     "from": "and up",
-    "showMap": "Show on map"
+    "showMap": "Show on map",
+    "productPhoto": "Photo of {name}"
   },
   "wizard": {
     "pinTitle": "Pin your farm",
@@ -505,7 +506,10 @@
     "saveStock": "Save",
     "visibility": "Location on the map",
     "inbox": "Messages",
-    "unread": "{n, plural, one {1 unread message} other {# unread messages}}"
+    "unread": "{n, plural, one {1 unread message} other {# unread messages}}",
+    "productPhotos": "Product photos",
+    "addProductPhoto": "Add a photo of {name}",
+    "productPhotoHint": "Up to 3. The first one shows on the Market."
   },
   "admin": {
     "title": "Admin",

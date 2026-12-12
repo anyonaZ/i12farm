@@ -25,6 +25,10 @@ function detailQuery(tx: Tx, where: 'slug' | 'managed', value: string, farmId?: 
              select json_agg(json_build_object(
                       'id', l.id, 'type', l.type, 'product_slug', l.product_slug, 'title', l.title, 'unit', l.unit,
                       'price_kes', l.price_kes, 'quantity', l.quantity, 'status', l.status,
+                      'photos', coalesce((
+                        select json_agg(json_build_object('id', lm.id, 'storage_path', lm.storage_path)
+                               order by lm.position, lm.created_at)
+                        from public.listing_media lm where lm.listing_id = l.id), '[]'::json),
                       'product', case when p.slug is null then null
                                       else json_build_object('name_en', p.name_en, 'name_sw', p.name_sw, 'category_slug', p.category_slug) end)
                     order by l.price_kes nulls last, l.created_at)
