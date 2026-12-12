@@ -88,7 +88,7 @@ export async function ManagedFarmCard({
         <span className="shrink-0 text-sprout-deep">{payoutAccount ? t('payouts.changeLink') : '›'}</span>
       </Link>
       <Link
-        href={`/my-farm/feature/${f.id}`}
+        href={`/my-farm/promote/${f.id}`}
         className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 text-sm font-bold ${until ? 'bg-lime/40' : 'border border-line'}`}
       >
         <span className="inline-flex items-center gap-2">
@@ -97,7 +97,7 @@ export async function ManagedFarmCard({
             ? t('featured.until', {
                 date: format.dateTime(new Date(until), { day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' }),
               })
-            : t('featured.cta')}
+            : t('ads.cta')}
         </span>
         <span className="text-sprout-deep">{until ? t('featured.extend') : '›'}</span>
       </Link>

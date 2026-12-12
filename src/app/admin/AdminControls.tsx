@@ -316,18 +316,15 @@ export function TradeSettingsForm({
   autoCompleteDays,
   unpaidHours,
   declineHours,
-  plans,
 }: {
   autoCompleteDays: number;
   unpaidHours: number;
   declineHours: number;
-  plans: string;
 }) {
   const t = useTranslations('admin');
   const [days, setDays] = useState(String(autoCompleteDays));
   const [hours, setHours] = useState(String(unpaidHours));
   const [decline, setDecline] = useState(String(declineHours));
-  const [planText, setPlanText] = useState(plans);
   const { pending, message, run } = useRun();
   return (
     <div className="flex flex-col gap-2.5">
@@ -361,11 +358,6 @@ export function TradeSettingsForm({
         onChange={(e) => setDecline(e.target.value.replace(/\D/g, ''))}
         className="input tabular-nums"
       />
-      <label htmlFor="set-plans" className="text-sm font-bold">
-        {t('plans')}
-      </label>
-      <textarea id="set-plans" value={planText} onChange={(e) => setPlanText(e.target.value)} rows={3} className="input py-3 font-mono" />
-      <span className="text-xs text-soil">{t('plansHint')}</span>
       <button
         type="button"
         disabled={pending}
@@ -376,7 +368,6 @@ export function TradeSettingsForm({
               autoCompleteDays: Number(days),
               unpaidHours: Number(hours),
               declineHours: Number(decline),
-              plans: planText,
             }),
           )
         }
