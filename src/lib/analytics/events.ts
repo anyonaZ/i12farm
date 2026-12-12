@@ -58,6 +58,11 @@ export const EVENT_NAMES = [
   'broadcast.reviewed',
   'ussd.session',
   'sms.opt_changed',
+  // Ebook Library
+  'book.viewed',
+  'book.preview_opened',
+  'book.added',
+  'book.opened',
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
