@@ -37,13 +37,13 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "::notice::DATABASE_URL or BACKUP_PASSPHRASE is not set; skipping the backup."
           fi
-      - name: Roll up yesterday's events and run order upkeep
+      - name: Roll up yesterday's events, run order upkeep and apply data retention
         if: steps.check.outputs.ready == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           docker run --rm -e DATABASE_URL postgres:18 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
-            -c 'select public.rollup_events()' -c 'select public.run_maintenance()'
+            -c 'select public.rollup_events()' -c 'select public.run_maintenance()' -c 'select public.run_retention()'
       - name: Dump, compress and encrypt
         if: steps.check.outputs.ready == 'true'
         env:

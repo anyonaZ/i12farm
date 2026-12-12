@@ -24,7 +24,7 @@ import { dbMessage, getSql, withUser } from '@/lib/db';
 import { isMailConfigured, sendMail } from '@/lib/mail';
 import { normalisePhone, toInternational } from '@/lib/phone';
 
-const CONSENT_VERSION = '2026-10'; // bump when the terms or privacy notice change
+const CONSENT_VERSION = '2026-12'; // bump when the terms or privacy notice change
 
 export type FormState = {
   error?: string; // key under auth.errors

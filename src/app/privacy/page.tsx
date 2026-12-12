@@ -5,5 +5,5 @@ import { PRIVACY } from '@/content/legal';
 export const generateMetadata = titled('privacy');
 
 export default function PrivacyPage() {
-  return <LegalPage doc={PRIVACY} />;
+  return <LegalPage doc={PRIVACY} current="privacy" />;
 }

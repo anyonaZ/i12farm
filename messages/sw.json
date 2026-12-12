@@ -104,7 +104,7 @@
     "fullName": "Jina lako",
     "phone": "Nambari ya simu",
     "phoneHint": "Utaingia kwa nambari hii. Haionyeshwi hadharani.",
-    "consent": "Ninakubali i12farm ihifadhi taarifa zangu ili kuonyesha shamba langu na kuniunganisha na wanunuzi na huduma.",
+    "consent": "Nina umri wa miaka 18 au zaidi, na ninakubali <terms>sheria na masharti</terms> na data yangu kutumika kama <privacy>ilani ya faragha</privacy> inavyoeleza.",
     "signUpButton": "Fungua akaunti",
     "creating": "Inafungua akaunti…",
     "emailTitle": "Ingia kwa kiungo cha barua pepe",
@@ -145,7 +145,6 @@
       "tooManySignups": "Akaunti mpya nyingi sana kutoka mtandao huu. Jaribu tena baada ya saa moja.",
       "emailMissing": "Weka anwani yako ya barua pepe."
     },
-    "consentLinks": "Soma taarifa ya faragha na masharti.",
     "titleUp": "Jiunge na i12farm",
     "subtitleUp": "Akaunti moja ya kuagiza kutoka mashambani, kuweka shamba lako na kuzungumza na wanunuzi.",
     "emailRequired": "Barua pepe",
@@ -728,7 +727,12 @@
     "contact": "Maswali au maombi: {email}",
     "contactInApp": "Maswali au maombi: tutumie ujumbe kupitia app, au muulize wakala wako.",
     "privacy": "Faragha",
-    "terms": "Masharti"
+    "terms": "Masharti",
+    "dataProtection": "Ulinzi wa data",
+    "documents": "Nyaraka za kisheria",
+    "contents": "Yaliyomo",
+    "draft": "Rasimu ya kukaguliwa: waraka huu bado haujakaguliwa na wakili, na maelezo yaliyo kwenye mabano yenye rangi bado yanahitaji kujazwa.",
+    "copyright": "© {year} i12farm. Imetengenezwa Kenya."
   },
   "farmEdit": {
     "edit": "Hariri",
@@ -1063,12 +1067,13 @@
     "checkout": "Malipo",
     "prices": "Bei za soko",
     "partner": "Takwimu za kaunti",
-    "terms": "Masharti ya matumizi",
+    "terms": "Sheria na masharti",
     "messages": "Ujumbe",
     "inbox": "Ujumbe",
     "privacy": "Ilani ya faragha",
     "ebooks": "Vitabu",
-    "market": "Soko"
+    "market": "Soko",
+    "dataProtection": "Sera ya kulinda data"
   },
   "forms": {
     "required": "Tafadhali jaza hapa.",

@@ -5,5 +5,5 @@ import { TERMS } from '@/content/legal';
 export const generateMetadata = titled('terms');
 
 export default function TermsPage() {
-  return <LegalPage doc={TERMS} />;
+  return <LegalPage doc={TERMS} current="terms" />;
 }
