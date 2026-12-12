@@ -15,7 +15,7 @@ export function FarmCard({
 }: {
   farm: FarmSummary;
   categoryName: (slug: string) => string;
-  layout: 'compact' | 'wide';
+  layout: 'compact' | 'wide' | 'tile';
   selected?: boolean;
 }) {
   const t = useTranslations();
@@ -39,6 +39,57 @@ export function FarmCard({
         {farm.rating} <span className="font-normal text-soil">({farm.review_count})</span>
       </span>
     ) : null;
+
+  // Small photo-first card for grids of 3 or more per row (phones included):
+  // photo, name, place and price only, with icon-sized badges.
+  if (layout === 'tile') {
+    return (
+      <Link
+        href={`/f/${farm.slug}`}
+        className={`flex min-w-0 flex-col gap-1 rounded-xl ${selected ? 'shadow-[0_0_0_3px_var(--color-sprout)]' : ''}`}
+      >
+        <span className="relative block aspect-[4/3] overflow-hidden rounded-xl">
+          <FarmCover
+            id={farm.id}
+            name={farm.name}
+            category={farm.categories[0]}
+            coverPath={farm.cover_path}
+            sizes="(max-width: 640px) 34vw, 240px"
+          />
+          {farm.featured ? (
+            <span className="absolute left-1.5 top-1.5 inline-flex max-w-[calc(100%-2.25rem)] items-center gap-0.5 rounded-full bg-ink px-1.5 py-px text-[10px] font-bold leading-4 text-lime">
+              <Icon name="star" size={10} className="shrink-0 fill-lime" />
+              <span className="truncate">{t('featured.badge')}</span>
+            </span>
+          ) : null}
+          {farm.verified ? (
+            <span
+              title={t('farm.verified')}
+              className="absolute right-1.5 top-1.5 inline-flex size-5 items-center justify-center rounded-full bg-lime text-ink"
+            >
+              <Icon name="check" size={12} />
+              <span className="sr-only">{t('farm.verified')}</span>
+            </span>
+          ) : null}
+        </span>
+        <span className="truncate text-[13px] font-bold leading-tight sm:text-sm">{farm.name}</span>
+        <span className="truncate text-xs text-soil">{farm.county_name ?? farm.place_name}</span>
+        <span className="truncate text-xs">
+          {farm.min_price_kes !== null ? (
+            <span className="font-bold tabular-nums">{kes(farm.min_price_kes)}</span>
+          ) : (
+            <span className="text-soil">{t('farm.onRequest')}</span>
+          )}
+          {farm.review_count > 0 ? (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 font-semibold">
+              <Icon name="star" size={10} className="fill-amber text-amber" />
+              {farm.rating}
+            </span>
+          ) : null}
+        </span>
+      </Link>
+    );
+  }
 
   if (layout === 'compact') {
     return (
