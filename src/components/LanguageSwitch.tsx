@@ -26,7 +26,8 @@ export function LanguageSwitch({ inNav = false }: { inNav?: boolean }) {
       aria-label={`${t('label')}: ${t(next)}`}
     >
       <span aria-hidden="true">{next === 'sw' ? 'SW' : 'EN'}</span>
-      <span>{t(next)}</span>
+      {/* In the desktop bar the full name only shows where there is room. */}
+      <span className={inNav ? 'hidden 2xl:inline' : undefined}>{t(next)}</span>
     </button>
   );
 }
