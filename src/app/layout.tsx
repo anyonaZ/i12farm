@@ -101,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               viewer
                 ? {
                     name: displayName(viewer),
-                    admin: viewer.roles.includes('admin'),
+                    admin: viewer.roles.includes('admin') || viewer.adminNeedsTwoStep,
                     partner: viewer.roles.includes('partner') || viewer.roles.includes('admin'),
                   }
                 : null

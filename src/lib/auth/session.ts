@@ -32,15 +32,24 @@ export async function requestInfo(): Promise<{ ip: string | null; userAgent: str
   return { ip, userAgent: h.get('user-agent')?.slice(0, 300) ?? null };
 }
 
-/** Start a session for a user and set the cookie. Call from a server action or route handler. */
-export async function startSession(userId: string, method: SignInMethod): Promise<void> {
+/**
+ * Start a session for a user and set the cookie. Call from a server action or
+ * route handler. For someone with two-step sign-in on, the session waits for
+ * their code: until then the app treats them as signed out, and the caller
+ * must send them to twoStepPath().
+ */
+export async function startSession(userId: string, method: SignInMethod): Promise<{ needsCode: boolean }> {
   const token = newToken();
   const { ip, userAgent } = await requestInfo();
   const sql = getSql();
+  const [{ needs }] = await sql<{ needs: boolean }[]>`
+    select (totp_enabled_at is not null) as needs from auth.users where id = ${userId}`;
   await sql`
-    insert into auth.sessions (user_id, token_hash, method, expires_at, user_agent, ip)
-    values (${userId}, ${hashToken(token)}, ${method}, now() + make_interval(days => ${IDLE_DAYS}), ${userAgent}, ${ip})`;
-  await sql`update auth.users set last_sign_in_at = now() where id = ${userId}`;
+    insert into auth.sessions (user_id, token_hash, method, expires_at, user_agent, ip, mfa_pending)
+    values (${userId}, ${hashToken(token)}, ${method},
+            now() + make_interval(days => ${needs ? 0 : IDLE_DAYS}) + ${needs ? '10 minutes' : '0 minutes'}::interval,
+            ${userAgent}, ${ip}, ${needs})`;
+  if (!needs) await sql`update auth.users set last_sign_in_at = now() where id = ${userId}`;
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: secureCookies,
@@ -48,6 +57,33 @@ export async function startSession(userId: string, method: SignInMethod): Promis
     path: '/',
     maxAge: ABSOLUTE_DAYS * 24 * 60 * 60,
   });
+  return { needsCode: needs };
+}
+
+/** Where to send someone whose session waits for their two-step code. */
+export function twoStepPath(next: string): string {
+  return `/sign-in/two-step?next=${encodeURIComponent(next)}`;
+}
+
+/** A session that still waits for its two-step code (10 minutes to give it), or null. */
+export async function getPendingSession(): Promise<Session | null> {
+  if (!isDbConfigured) return null;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token || token.length < 20 || token.length > 100) return null;
+  const [row] = await getSql()<{ id: string; user_id: string }[]>`
+    select s.id, s.user_id from auth.sessions s join auth.users u on u.id = s.user_id
+    where s.token_hash = ${hashToken(token)} and s.mfa_pending and s.revoked_at is null
+      and s.expires_at > now() and u.status = 'active' and u.totp_enabled_at is not null`;
+  return row ? { id: row.id, userId: row.user_id } : null;
+}
+
+/** The code was right: the waiting session becomes a normal one. */
+export async function completeTwoStep(sessionId: string, userId: string): Promise<void> {
+  const sql = getSql();
+  await sql`update auth.sessions set mfa_pending = false, mfa_at = now(), mfa_failures = 0,
+              last_seen_at = now(), expires_at = now() + make_interval(days => ${IDLE_DAYS})
+            where id = ${sessionId}`;
+  await sql`update auth.users set last_sign_in_at = now() where id = ${userId}`;
 }
 
 export interface Session {
@@ -67,6 +103,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     join auth.users u on u.id = s.user_id
     where s.token_hash = ${hashToken(token)}
       and s.revoked_at is null
+      and not s.mfa_pending
       and s.expires_at > now()
       and s.created_at > now() - make_interval(days => ${ABSOLUTE_DAYS})
       and u.status = 'active'`;

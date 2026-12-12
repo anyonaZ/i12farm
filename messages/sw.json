@@ -1370,5 +1370,42 @@
       "notFound": "Kitabu hakikupatikana.",
       "signedOut": "Ingia tena."
     }
+  },
+  "twoStep": {
+    "title": "Uthibitisho wa hatua mbili",
+    "intro": "Kuingia kutahitaji nenosiri lako na nambari ya tarakimu 6 kutoka kwa programu ya uthibitisho kwenye simu yako (Google Authenticator, Microsoft Authenticator au nyingine). Nenosiri lililoibiwa peke yake halitatosha.",
+    "adminRequired": "Akaunti za wasimamizi lazima zitumie uthibitisho wa hatua mbili. Zana zako za msimamizi zitafunguka mara tu utakapowasha.",
+    "step1": "1. Ongeza i12farm kwenye programu ya uthibitisho",
+    "step1Body": "Kwenye programu, bonyeza + kisha changanua nambari hii.",
+    "qrLabel": "Nambari ya QR ya programu yako ya uthibitisho",
+    "manual": "Huwezi kuchanganua? Andika ufunguo huu kwenye programu:",
+    "openApp": "Fungua kwenye programu ya uthibitisho",
+    "step2": "2. Andika nambari ambayo programu inaonyesha",
+    "codeLabel": "Nambari ya tarakimu 6",
+    "password": "Nenosiri lako la i12farm",
+    "turnOn": "Washa uthibitisho wa hatua mbili",
+    "checking": "Inakagua…",
+    "turnedOn": "Uthibitisho wa hatua mbili umewashwa. Vifaa vingine vilivyoingia kwa nenosiri pekee vimetolewa.",
+    "recoveryIntro": "Hifadhi nambari hizi za dharura mahali salama (ziandike). Kila moja inafanya kazi mara moja ukipoteza simu. Hazitaonyeshwa tena.",
+    "done": "Nimezihifadhi, endelea",
+    "isOn": "Uthibitisho wa hatua mbili umewashwa.",
+    "recoveryLeft": "{n, plural, =0 {Hakuna nambari za dharura zilizobaki. Ukipoteza simu, mwombe mmiliki wa hifadhidata aweke upya.} one {Imebaki nambari 1 ya dharura.} other {Zimebaki nambari # za dharura.}}",
+    "back": "Akaunti",
+    "signInTitle": "Andika nambari yako",
+    "signInIntro": "Fungua programu yako ya uthibitisho na uandike nambari ya tarakimu 6 ya i12farm.",
+    "recoveryHint": "Umepoteza simu? Andika moja ya nambari zako za dharura (kama 7KQ2-M9XD).",
+    "continue": "Endelea",
+    "expired": "Kuingia huku kumeisha muda.",
+    "signInAgain": "Ingia tena",
+    "errors": {
+      "wrongCode": "Nambari si sahihi. Angalia programu na ujaribu tena.",
+      "expired": "Kuingia huku kumeisha muda au kumekuwa na nambari nyingi zisizo sahihi.",
+      "password": "Nenosiri si sahihi.",
+      "signedOut": "Ingia kwanza."
+    },
+    "accountCard": "Uthibitisho wa hatua mbili",
+    "accountOff": "Umezimwa. Uwashe ili nenosiri lililoibiwa lisitoshe.",
+    "accountOn": "Umewashwa",
+    "accountLink": "Simamia"
   }
 }

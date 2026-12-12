@@ -1370,5 +1370,42 @@
       "notFound": "Book not found.",
       "signedOut": "Sign in again."
     }
+  },
+  "twoStep": {
+    "title": "Two-step sign-in",
+    "intro": "Signing in will need your password and a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar). A stolen password alone is then not enough.",
+    "adminRequired": "Admin accounts must use two-step sign-in. Your admin tools open as soon as it is on.",
+    "step1": "1. Add i12farm to your authenticator app",
+    "step1Body": "In the app, tap + and scan this code.",
+    "qrLabel": "QR code for your authenticator app",
+    "manual": "Can't scan? Type this key in the app instead:",
+    "openApp": "Open in authenticator app",
+    "step2": "2. Type the code the app shows",
+    "codeLabel": "6-digit code",
+    "password": "Your i12farm password",
+    "turnOn": "Turn on two-step sign-in",
+    "checking": "Checking…",
+    "turnedOn": "Two-step sign-in is on. Other devices signed in with only your password were signed out.",
+    "recoveryIntro": "Save these recovery codes somewhere safe (write them down). Each one works once if you lose your phone. They will not be shown again.",
+    "done": "I saved them, continue",
+    "isOn": "Two-step sign-in is on.",
+    "recoveryLeft": "{n, plural, =0 {No recovery codes left. Ask the database owner to reset two-step sign-in if you lose your phone.} one {1 recovery code left.} other {# recovery codes left.}}",
+    "back": "Account",
+    "signInTitle": "Enter your code",
+    "signInIntro": "Open your authenticator app and type the 6-digit code for i12farm.",
+    "recoveryHint": "Lost your phone? Type one of your recovery codes instead (like 7KQ2-M9XD).",
+    "continue": "Continue",
+    "expired": "This sign-in has expired.",
+    "signInAgain": "Sign in again",
+    "errors": {
+      "wrongCode": "That code is not right. Check the app and try again.",
+      "expired": "This sign-in has expired or had too many wrong codes.",
+      "password": "That password is not right.",
+      "signedOut": "Sign in first."
+    },
+    "accountCard": "Two-step sign-in",
+    "accountOff": "Off. Turn it on so a stolen password isn't enough.",
+    "accountOn": "On",
+    "accountLink": "Manage"
   }
 }
